@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cyber Lab — Enterprise Security Platform</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Cairo:wght@400;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-dark: #030712;
+            --bg-card: rgba(15, 23, 42, 0.65);
+            --border-color: rgba(56, 189, 248, 0.15);
+            --border-hover: rgba(56, 189, 248, 0.4);
+            --cyan: #06b6d4;
+            --cyan-glow: rgba(6, 182, 212, 0.25);
+            --blue: #3b82f6;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --success: #10b981;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Cairo', sans-serif; }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        #bg-canvas { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
+        
+        .grid-bg {
+            position: fixed; inset: 0; z-index: 0; pointer-events: none;
+            background-image: 
+                radial-gradient(circle at 50% 50%, rgba(6, 182, 212, 0.05) 0%, transparent 60%),
+                linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+            background-size: 100% 100%, 40px 40px, 40px 40px;
+        }
+
+        header {
+            position: relative; z-index: 10;
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 20px 6%;
+            border-bottom: 1px solid var(--border-color);
+            background: rgba(3, 7, 18, 0.8);
+            backdrop-filter: blur(12px);
+        }
+
+        .brand-logo {
+            display: flex; align-items: center; gap: 12px;
+            text-decoration: none; color: #fff;
+        }
+
+        .brand-logo .shield-box {
+            width: 42px; height: 42px;
+            background: linear-gradient(135deg, rgba(6, 182, 212, 0.2), rgba(59, 130, 246, 0.2));
+            border: 1px solid var(--border-hover);
+            border-radius: 10px;
+            display: flex; align-items: center; justify-content: center;
+            box-shadow: 0 0 15px var(--cyan-glow);
+        }
+
+        .brand-logo span {
+            font-size: 20px; font-weight: 800; letter-spacing: 1px;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: linear-gradient(90deg, #fff, var(--cyan));
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+        }
+
+        .sys-status {
+            display: flex; align-items: center; gap: 8px;
+            font-family: 'JetBrains Mono', monospace; font-size: 12px; color: var(--text-muted);
+            background: rgba(15, 23, 42, 0.8);
+            padding: 6px 14px; border-radius: 20px;
+            border: 1px solid var(--border-color);
+        }
+
+        .sys-status .dot {
+            width: 8px; height: 8px; background: var(--success);
+            border-radius: 50%; box-shadow: 0 0 8px var(--success);
+        }
+
+        main {
+            position: relative; z-index: 2;
+            flex: 1; display: grid;
+            grid-template-columns: 1.1fr 0.9fr;
+            gap: 50px;
+            max-width: 1350px;
+            margin: 0 auto;
+            width: 100%;
+            padding: 60px 6%;
+            align-items: center;
+        }
+
+        .content-section {
+            display: flex; flex-direction: column; gap: 24px;
+        }
+
+        .badge-tag {
+            display: inline-flex; align-items: center; gap: 8px;
+            width: fit-content;
+            padding: 6px 14px;
+            background: rgba(6, 182, 212, 0.1);
+            border: 1px solid rgba(6, 182, 212, 0.3);
+            border-radius: 30px;
+            font-size: 13px; font-weight: 600; color: var(--cyan);
+        }
+
+        .badge-tag svg { stroke: var(--cyan); }
+
+        .content-section h1 {
+            font-size: 46px; font-weight: 900; line-height: 1.25;
+            color: #fff;
+        }
+
+        .content-section h1 span {
+            background: linear-gradient(90deg, var(--cyan), var(--blue));
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+        }
+
+        .content-section p.platform-desc {
+            font-size: 16px; color: var(--text-muted); line-height: 1.8;
+            max-width: 540px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+            margin-top: 8px;
+        }
+
+        .stat-card {
+            background: var(--bg-card);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--border-color);
+            border-radius: 14px;
+            padding: 16px 18px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card::before {
+            content: ''; position: absolute; top: 0; right: 0; left: 0; height: 2px;
+            background: linear-gradient(90deg, transparent, var(--cyan), transparent);
+            opacity: 0; transition: opacity 0.3s ease;
+        }
+
+        .stat-card:hover {
+            border-color: var(--border-hover);
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.4);
+        }
+
+        .stat-card:hover::before { opacity: 1; }
+
+        .stat-card .val {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 24px; font-weight: 800;
+            color: var(--cyan);
+            display: flex; align-items: center; gap: 4px;
+        }
+
+        .stat-card .label {
+            font-size: 13px; font-weight: 600; color: var(--text-main);
+            margin-top: 4px;
+        }
+
+        .stat-card .sub {
+            font-size: 11px; color: var(--text-muted);
+            margin-top: 2px;
+        }
+
+        .action-area {
+            display: flex; align-items: center; gap: 16px; margin-top: 10px;
+        }
+
+        .btn-primary {
+            display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+            padding: 14px 32px; font-size: 16px; font-weight: 700;
+            color: #fff; text-decoration: none;
+            background: linear-gradient(135deg, var(--cyan), var(--blue));
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            box-shadow: 0 8px 25px var(--cyan-glow);
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 35px rgba(6, 182, 212, 0.4);
+        }
+
+        .btn-primary svg { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 2.5; }
+
+        .preview-section {
+            display: flex; flex-direction: column; gap: 20px;
+        }
+
+        .terminal-window {
+            background: rgba(10, 15, 30, 0.85);
+            backdrop-filter: blur(16px);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+        }
+
+        .terminal-header {
+            background: rgba(15, 23, 42, 0.9);
+            padding: 10px 16px;
+            display: flex; align-items: center; justify-content: space-between;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .dots { display: flex; gap: 6px; }
+        .dot-btn { width: 10px; height: 10px; border-radius: 50%; }
+        .red { background: #ef4444; } .yellow { background: #f59e0b; } .green { background: #10b981; }
+
+        .term-title-box {
+            display: flex; align-items: center; gap: 10px;
+        }
+
+        .term-title { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--text-muted); }
+
+        .sound-toggle-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            padding: 2px 6px;
+            border-radius: 4px;
+            transition: all 0.2s;
+        }
+
+        .sound-toggle-btn:hover {
+            color: var(--cyan);
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .terminal-body {
+            padding: 20px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 13px; line-height: 1.7;
+            color: #e2e8f0;
+            direction: ltr; text-align: left;
+        }
+
+        .term-line { margin-bottom: 8px; }
+        .term-line .usr { color: var(--success); }
+        .term-line .cmd { color: var(--cyan); }
+        .term-line .out { color: var(--text-muted); padding-left: 14px; }
+        .cursor { display: inline-block; width: 8px; height: 15px; background: var(--cyan); vertical-align: middle; animation: blink 0.8s infinite; }
+
+        @keyframes blink { 50% { opacity: 0; } }
+
+        @media (max-width: 992px) {
+            main { grid-template-columns: 1fr; gap: 40px; text-align: center; padding-top: 30px; }
+            .content-section { align-items: center; }
+            .stats-grid { width: 100%; }
+            .stat-card { text-align: right; }
+            .terminal-body { direction: ltr; text-align: left; }
+        }
+
+        @media (max-width: 600px) {
+            .stats-grid { grid-template-columns: 1fr; }
+            .content-section h1 { font-size: 32px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="grid-bg"></div>
+    <canvas id="bg-canvas"></canvas>
+
+    <header>
+        <a href="#" class="brand-logo">
+            <div class="shield-box">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#06b6d4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                    <path d="M12 8v4"/>
+                    <path d="M12 16h.01"/>
+                </svg>
+            </div>
+            <span>CYBER LAB</span>
+        </a>
+        <div class="sys-status">
+            <div class="dot"></div>
+            SYSTEM ONLINE
+        </div>
+    </header>
+
+    <main>
+        <div class="content-section">
+            <div class="badge-tag">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                </svg>
+                <span>منصة الجيل القادم لتدريب الأمن السيبراني</span>
+            </div>
+
+            <h1>تدرّب على الهجوم<br><span>لتحمي الدفاع احترافياً</span></h1>
+
+            <p class="platform-desc">
+                منصة المعامل والاختبارات الأمنية الافتراضية المتقدمة المصممة لتزويدك بالخبرة العملية الحقيقية عبر سيناريوهات اختراق واختبارات حية.
+            </p>
+
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="val">+12</div>
+                    <div class="label">معمل افتراضي</div>
+                    <div class="sub">محاكاة اختراق بيئات حية</div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="val">+50</div>
+                    <div class="label">درس نظري</div>
+                    <div class="sub">مناهج مسارات موجهة</div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="val">AI</div>
+                    <div class="label">مساعد ذكي</div>
+                    <div class="sub">تحليل وتوجيه فوري</div>
+                </div>
+            </div>
+
+            <div class="action-area">
+                <a href="login.html" class="btn-primary" id="login-btn">
+                    تسجيل الدخول للمنصة
+                    <svg viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+                </a>
+            </div>
+        </div>
+
+        <div class="preview-section">
+            <div class="terminal-window">
+                <div class="terminal-header">
+                    <div class="dots">
+                        <div class="dot-btn red"></div>
+                        <div class="dot-btn yellow"></div>
+                        <div class="dot-btn green"></div>
+                    </div>
+                    <div class="term-title-box">
+                        <button class="sound-toggle-btn" id="sound-toggle" title="كتم/تفعيل صوت التيرمنال">
+                            <svg id="sound-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                                <path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+                            </svg>
+                        </button>
+                        <div class="term-title">bash - cyberlab-interactive-session</div>
+                    </div>
+                </div>
+                <div class="terminal-body">
+                    <div class="term-line"><span class="usr">root@cyberlab:~#</span> <span class="cmd">init --target=virtual-labs</span></div>
+                    <div class="term-line"><span class="out">[+] Initializing Isolated Sandbox Environment...</span></div>
+                    <div class="term-line"><span class="out">[+] Loading 12+ Labs & 50+ Modules... SUCCESS</span></div>
+                    <div class="term-line"><span class="usr">root@cyberlab:~#</span> <span class="cmd">ai-assistant --status</span></div>
+                    <div class="term-line"><span class="out">[+] AI Security Co-pilot: ACTIVE & READY</span></div>
+                    <div class="term-line"><span class="usr">root@cyberlab:~#</span> <span id="typed-text"></span><span class="cursor"></span></div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // إدارة حالة كتم صوت التيرمنال فقط
+        let isMuted = localStorage.getItem('term_sound_muted') === 'true';
+
+        const typingAudio = new Audio('https://assets.mixkit.co/active_storage/sfx/2060/2060-preview.mp3');
+        typingAudio.volume = 0.08;
+
+        // صوت الزر (يعمل دائماً بشكل مستقل)
+        const buttonClickAudio = new Audio('https://assets.mixkit.co/active_storage/sfx/2043/2043-preview.mp3');
+        buttonClickAudio.volume = 0.5;
+
+        const soundToggleBtn = document.getElementById('sound-toggle');
+        const soundIcon = document.getElementById('sound-icon');
+
+        function updateSoundUI() {
+            if (isMuted) {
+                soundIcon.innerHTML = `
+                    <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                    <line x1="23" y1="9" x2="17" y2="15"></line>
+                    <line x1="17" y1="9" x2="23" y2="15"></line>
+                `;
+                soundToggleBtn.style.opacity = '0.5';
+            } else {
+                soundIcon.innerHTML = `
+                    <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                    <path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+                `;
+                soundToggleBtn.style.opacity = '1';
+            }
+        }
+        updateSoundUI();
+
+        soundToggleBtn.addEventListener('click', () => {
+            isMuted = !isMuted;
+            localStorage.setItem('term_sound_muted', isMuted);
+            updateSoundUI();
+        });
+
+        function playTypingSound() {
+            if (isMuted) return;
+            typingAudio.currentTime = 0;
+            typingAudio.play().catch(() => {});
+        }
+
+        const commands = [
+            'start-challenge --id=web-sec-01',
+            'nmap -sV -sC 10.10.14.2',
+            'cyberlab --ready'
+        ];
+        let cmdIdx = 0, charIdx = 0, deleting = false;
+        const typedEl = document.getElementById('typed-text');
+
+        function typeCommand() {
+            const current = commands[cmdIdx];
+            if (!deleting) {
+                typedEl.textContent = current.slice(0, ++charIdx);
+
+                if (charIdx === 1 || charIdx % 6 === 0) {
+                    playTypingSound();
+                }
+
+                if (charIdx === current.length) {
+                    deleting = true;
+                    setTimeout(typeCommand, 2500);
+                    return;
+                }
+                setTimeout(typeCommand, 60);
+            } else {
+                typedEl.textContent = current.slice(0, --charIdx);
+
+                if (charIdx === 0) {
+                    deleting = false;
+                    cmdIdx = (cmdIdx + 1) % commands.length;
+                    setTimeout(typeCommand, 600);
+                    return;
+                }
+                setTimeout(typeCommand, 30);
+            }
+        }
+        typeCommand();
+
+        /* صوت الزر يعمل دائماً بغض النظر عن زر كتم التيرمنال */
+        const loginBtn = document.getElementById('login-btn');
+        loginBtn.addEventListener('click', function(e) {
+            e.preventDefault();
+            const targetUrl = this.getAttribute('href');
+            
+            // تشغيل الصوت دائماً بدون شروط
+            buttonClickAudio.currentTime = 0;
+            buttonClickAudio.play().catch(() => {});
+
+            setTimeout(() => {
+                window.location.href = targetUrl;
+            }, 200);
+        });
+
+        /* خلفية شبكية ديناميكية */
+        const canvas = document.getElementById('bg-canvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+
+        function resize() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        resize();
+        window.addEventListener('resize', resize);
+
+        for (let i = 0; i < 40; i++) {
+            particles.push({
+                x: Math.random() * canvas.width,
+                y: Math.random() * canvas.height,
+                vx: (Math.random() - 0.5) * 0.3,
+                vy: (Math.random() - 0.5) * 0.3,
+                r: Math.random() * 1.5 + 0.5
+            });
+        }
+
+        function draw() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            for (let i = 0; i < particles.length; i++) {
+                let p = particles[i];
+                p.x += p.vx; p.y += p.vy;
+                if (p.x < 0 || p.x > canvas.width) p.vx *= -1;
+                if (p.y < 0 || p.y > canvas.height) p.vy *= -1;
+
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+                ctx.fillStyle = 'rgba(6, 182, 212, 0.4)';
+                ctx.fill();
+
+                for (let j = i + 1; j < particles.length; j++) {
+                    let p2 = particles[j];
+                    let dist = Math.hypot(p.x - p2.x, p.y - p2.y);
+                    if (dist < 120) {
+                        ctx.beginPath();
+                        ctx.moveTo(p.x, p.y);
+                        ctx.lineTo(p2.x, p2.y);
+                        ctx.strokeStyle = `rgba(6, 182, 212, ${0.15 * (1 - dist / 120)})`;
+                        ctx.lineWidth = 0.6;
+                        ctx.stroke();
+                    }
+                }
+            }
+            requestAnimationFrame(draw);
+        }
+        draw();
+    </script>
+</body>
+</html>

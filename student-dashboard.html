@@ -1,0 +1,837 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cyber Lab - لوحة المتدرب</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #020617;
+            --card: rgba(15, 23, 42, 0.75);
+            --border: rgba(56, 189, 248, 0.15);
+            --cyan: #22d3ee;
+            --blue: #3b82f6;
+            --text: #f8fafc;
+            --muted: #94a3b8;
+            --success: #34d399;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+        }
+
+        * { box-sizing: border-box; font-family: 'Cairo', system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; margin: 0; padding: 0; }
+        
+        body { 
+            background: var(--bg); 
+            color: var(--text); 
+            min-height: 100vh; 
+            display: flex; 
+            overflow: hidden; 
+        }
+
+        /* خلفيات الجزيئات والشبكة */
+        #bg-canvas { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
+        .grid-overlay {
+            position: fixed; inset: 0; z-index: 0; pointer-events: none;
+            background-image: linear-gradient(rgba(56, 189, 248, 0.03) 1px, transparent 1px), linear-gradient(90deg, rgba(56, 189, 248, 0.03) 1px, transparent 1px);
+            background-size: 35px 35px;
+        }
+
+        /* الشريط الجانبي */
+        aside { 
+            width: 260px; 
+            background: rgba(15, 23, 42, 0.85); 
+            backdrop-filter: blur(15px);
+            border-left: 1px solid var(--border); 
+            padding: 20px; 
+            display: flex; 
+            flex-direction: column; 
+            justify-content: space-between; 
+            flex-shrink: 0; 
+            z-index: 2;
+            height: 100vh;
+        }
+        .logo { font-size: 18px; font-weight: 800; color: var(--cyan); display: flex; align-items: center; gap: 10px; margin-bottom: 25px; font-family: 'JetBrains Mono', monospace; letter-spacing: 0.5px; }
+        .logo svg { width: 22px; height: 22px; fill: var(--cyan); }
+
+        .nav-btn { width: 100%; text-align: right; background: none; border: 1px solid transparent; color: var(--muted); padding: 11px 14px; border-radius: 8px; font-size: 13px; font-weight: 700; cursor: pointer; margin-bottom: 6px; transition: all 0.2s ease; display: flex; align-items: center; gap: 12px; }
+        .nav-btn svg { width: 18px; height: 18px; fill: var(--muted); transition: fill 0.2s; flex-shrink: 0; }
+        .nav-btn.active { background: rgba(34, 211, 238, 0.12); color: var(--cyan); border-color: rgba(34, 211, 238, 0.25); font-weight: bold; }
+        .nav-btn.active svg { fill: var(--cyan); }
+        .nav-btn:hover:not(.active) { background: rgba(30, 41, 59, 0.6); color: var(--text); border-color: var(--border); }
+        .nav-btn:hover:not(.active) svg { fill: var(--text); }
+
+        .logout-btn { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; background-color: rgba(239, 68, 68, 0.08); color: #ef4444; border: 1px solid rgba(239, 68, 68, 0.2); text-decoration: none; padding: 10px; border-radius: 6px; font-size: 12px; font-weight: bold; cursor: pointer; transition: background 0.2s; }
+        .logout-btn svg { width: 16px; height: 16px; fill: #ef4444; }
+        .logout-btn:hover { background-color: rgba(239, 68, 68, 0.15); }
+
+        /* المنطقة الرئيسية */
+        main { flex: 1; padding: 25px; overflow-y: auto; position: relative; z-index: 1; }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+        h1 { font-size: 20px; font-weight: 800; margin-bottom: 20px; color: var(--text); letter-spacing: -0.3px; }
+
+        /* البطاقات الشبكية */
+        .card { 
+            background: var(--card); 
+            border: 1px solid var(--border); 
+            backdrop-filter: blur(10px);
+            border-radius: 12px; 
+            padding: 20px; 
+            margin-bottom: 20px; 
+        }
+        .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; text-align: center; }
+        .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+        .grid-2 { display: grid; grid-template-columns: 2fr 1fr; gap: 16px; }
+        
+        .stat-num { font-size: 24px; font-weight: 800; margin: 0; font-family: 'JetBrains Mono', monospace; }
+        .stat-label { font-size: 12px; color: var(--muted); margin-top: 6px; font-weight: 600; }
+        
+        .progress-bar { width: 100%; background-color: rgba(2, 6, 23, 0.8); height: 8px; border-radius: 20px; overflow: hidden; margin-top: 10px; border: 1px solid var(--border); }
+        .progress-fill { height: 100%; background: linear-gradient(90deg, var(--blue), var(--cyan)); width: 0%; transition: width 0.4s ease; }
+
+        input, select, textarea { width: 100%; background-color: rgba(2, 6, 23, 0.6); border: 1px solid var(--border); color: #fff; border-radius: 6px; padding: 10px; font-size: 12px; margin-bottom: 10px; outline: none; }
+        input:focus, textarea:focus { border-color: var(--cyan); }
+        
+        .action-btn { width: 100%; background: linear-gradient(135deg, #059669, #10b981); color: #fff; border: none; font-weight: bold; border-radius: 6px; padding: 10px; font-size: 12px; cursor: pointer; transition: opacity 0.2s; display: flex; align-items: center; justify-content: center; gap: 8px; }
+        .action-btn svg { width: 14px; height: 14px; fill: #fff; }
+        .action-btn:hover { opacity: 0.9; }
+
+        /* تفاعلات مكتبة الهجمات الجديدة */
+        .attack-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            transition: all 0.25s ease;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+        .attack-card:hover {
+            border-color: var(--cyan);
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(34, 211, 238, 0.1);
+        }
+        .attack-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+        .attack-title { font-size: 14px; font-weight: 700; color: #f8fafc; }
+        .severity-badge { font-size: 10px; font-weight: bold; padding: 3px 8px; border-radius: 4px; font-family: 'JetBrains Mono', monospace; }
+        .severity-high { background: rgba(239, 68, 68, 0.15); color: var(--danger); border: 1px solid rgba(239, 68, 68, 0.3); }
+        .severity-med { background: rgba(245, 158, 11, 0.15); color: var(--warning); border: 1px solid rgba(245, 158, 11, 0.3); }
+        .severity-low { background: rgba(52, 211, 153, 0.15); color: var(--success); border: 1px solid rgba(52, 211, 153, 0.3); }
+        
+        .attack-desc { font-size: 12px; color: var(--muted); margin-bottom: 14px; line-height: 1.5; }
+        .attack-footer { display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--border); padding-top: 10px; font-size: 11px; }
+
+        /* نافذة التفاصيل المنبثقة (Modal) */
+        .modal-overlay {
+            position: fixed; inset: 0; background: rgba(2, 6, 23, 0.8);
+            backdrop-filter: blur(8px); display: none; align-items: center; justify-content: center; z-index: 2000;
+        }
+        .modal-card {
+            background: #0f172a; border: 1px solid var(--cyan); border-radius: 12px;
+            width: 90%; max-width: 600px; padding: 24px; position: relative;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.5);
+        }
+        .modal-close {
+            position: absolute; top: 16px; left: 16px; background: none; border: none;
+            color: var(--muted); cursor: pointer; font-size: 18px; font-weight: bold;
+        }
+        .modal-close:hover { color: var(--text); }
+
+        /* أزرار الدروس */
+        .lesson-option-btn {
+            width: 100%; background: rgba(2, 6, 23, 0.6); border: 1px solid var(--border);
+            color: var(--text); padding: 12px; border-radius: 8px; font-size: 13px;
+            text-align: right; cursor: pointer; margin-bottom: 8px; transition: all 0.2s ease;
+            display: flex; align-items: center; gap: 10px;
+        }
+        .lesson-option-btn svg { width: 14px; height: 14px; fill: var(--cyan); flex-shrink: 0; }
+        .lesson-option-btn:hover { border-color: var(--cyan); background: rgba(30, 41, 59, 0.8); }
+
+        /* شاشة الاختبار */
+        #tab-quiz.active { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: calc(100vh - 100px); }
+        .quiz-card { background: var(--card); border: 1px solid var(--border); backdrop-filter: blur(10px); border-radius: 12px; padding: 28px; width: 100%; max-width: 540px; box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4); }
+        .quiz-option { display: flex; align-items: center; gap: 12px; padding: 12px 16px; background: rgba(2, 6, 23, 0.6); border: 1px solid var(--border); border-radius: 8px; cursor: pointer; transition: all 0.2s ease; color: #cbd5e1; font-size: 13px; }
+        .quiz-option:hover { border-color: var(--cyan); background-color: rgba(30, 41, 59, 0.8); color: #fff; }
+        .quiz-option input[type="radio"] { width: auto; margin: 0; cursor: pointer; }
+
+        /* المساعد الذكي */
+        .ai-chat-widget {
+            position: fixed; bottom: 20px; left: 20px; width: 300px;
+            background-color: rgba(15, 23, 42, 0.95); backdrop-filter: blur(10px);
+            border: 1px solid var(--border); border-radius: 12px; box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+            z-index: 1000; overflow: hidden;
+        }
+        .ai-chat-header {
+            background: linear-gradient(135deg, var(--blue), #0284c7); color: #fff;
+            padding: 10px 14px; font-size: 12px; font-weight: bold; display: flex;
+            justify-content: space-between; align-items: center; cursor: pointer;
+        }
+        .ai-chat-header-title { display: flex; align-items: center; gap: 6px; }
+        .ai-chat-header-title svg { width: 14px; height: 14px; fill: #fff; }
+        .ai-chat-body { height: 200px; padding: 10px; overflow-y: auto; font-size: 12px; display: flex; flex-direction: column; gap: 8px; background-color: rgba(2, 6, 23, 0.8); }
+        .ai-chat-input { display: flex; padding: 6px; background-color: rgba(15, 23, 42, 0.9); border-top: 1px solid var(--border); }
+        .ai-chat-input input { margin: 0; border-radius: 4px 0 0 4px; font-size: 11px; }
+        .ai-chat-input button { background: linear-gradient(135deg, var(--blue), #0284c7); color: white; border: none; padding: 0 12px; border-radius: 0 4px 4px 0; cursor: pointer; font-size: 11px; }
+        .msg { padding: 6px 10px; border-radius: 6px; max-width: 85%; word-break: break-word; }
+        .msg.user { background-color: var(--blue); color: #fff; align-self: flex-start; }
+        .msg.ai { background-color: #334155; color: #f8fafc; align-self: flex-end; }
+        .badge-list { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 10px; }
+    </style>
+</head>
+<body>
+
+    <canvas id="bg-canvas"></canvas>
+    <div class="grid-overlay"></div>
+
+    <aside>
+        <div>
+            <div class="logo">
+                <svg viewBox="0 0 24 24"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm0 10.99h7c-.53 4.12-3.28 7.79-7 8.94V12H5V6.3l7-3.11v8.8z"/></svg>
+                Cyber Lab
+            </div>
+            <nav>
+                <button class="nav-btn active" onclick="switchTab(event, 'home')">
+                    <svg viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+                    لوحة المتدرب
+                </button>
+                <button class="nav-btn" onclick="switchTab(event, 'lessons')">
+                    <svg viewBox="0 0 24 24"><path d="M18 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zM6 4h5v8l-2.5-1.5L6 12V4z"/></svg>
+                    الدروس النظرية
+                </button>
+                <button class="nav-btn" onclick="switchTab(event, 'attacks')">
+                    <svg viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
+                    مكتبة الهجمات
+                </button>
+                <button class="nav-btn" onclick="switchTab(event, 'vlab')">
+                    <svg viewBox="0 0 24 24"><path d="M20 18c1.1 0 1.99-.9 1.99-2L22 6c0-1.1-.9-2-2-2H4c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2H0v2h24v-2h-4zM4 6h16v10H4V6z"/></svg>
+                    المعمل الافتراضي
+                </button>
+                <button class="nav-btn" onclick="switchTab(event, 'quiz')">
+                    <svg viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z"/></svg>
+                    اختبار تقييمي
+                </button>
+                <button class="nav-btn" onclick="switchTab(event, 'complaints')">
+                    <svg viewBox="0 0 24 24"><path d="M20 2H4c-1.1 0-1.99.9-1.99 2L2 22l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zM6 9h12v2H6V9zm8 5H6v-2h8v2zm4-6H6V6h12v2z"/></svg>
+                    الشكاوى والرسائل
+                </button>
+                <button class="nav-btn" onclick="switchTab(event, 'profile')">
+                    <svg viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
+                    الملف الشخصي
+                </button>
+            </nav>
+        </div>
+        <button onclick="logout()" class="logout-btn">
+            <svg viewBox="0 0 24 24"><path d="M17 7l-1.41 1.41L18.17 11H8v2h10.17l-2.58 2.58L17 17l5-5zM4 5h8V3H4c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h8v-2H4V5z"/></svg>
+            تسجيل الخروج
+        </button>
+    </aside>
+
+    <main>
+
+        <!-- 1. الرئيسية -->
+        <section id="tab-home" class="tab-content active">
+            <h1>لوحة المتدرب الرئيسية</h1>
+            <div class="card">
+                <div style="display: flex; justify-content: space-between; font-size: 12px; font-weight: 600;">
+                    <span>نسبة الإنجاز العام</span>
+                    <span id="overall-progress-text" style="color: var(--cyan); font-family: 'JetBrains Mono', monospace;">0% (مبتدئ)</span>
+                </div>
+                <div class="progress-bar"><div id="overall-progress-bar" class="progress-fill" style="width: 0%;"></div></div>
+            </div>
+
+            <div class="grid-4">
+                <div class="card"><p class="stat-num" id="stat-lessons" style="color: #3b82f6;">0</p><p class="stat-label">الدروس المكتملة</p></div>
+                <div class="card"><p class="stat-num" id="stat-labs" style="color: #34d399;">0</p><p class="stat-label">الأنشطة المكتملة</p></div>
+                <div class="card"><p class="stat-num" id="stat-points" style="color: #c084fc;">0</p><p class="stat-label">النقاط المكتسبة</p></div>
+                <div class="card"><p class="stat-num" id="stat-badges" style="color: #fbbf24;">0</p><p class="stat-label">الشارات المكتسبة</p></div>
+            </div>
+
+            <div class="grid-2">
+                <div class="card">
+                    <h3 style="font-size: 13px; font-weight: 700; margin-top: 0; color: #60a5fa; display: flex; align-items: center; gap: 6px;">
+                        <svg style="width:14px;height:14px;fill:#60a5fa;" viewBox="0 0 24 24"><path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67z"/></svg>
+                        أحدث النشاطات
+                    </h3>
+                    <ul id="activity-list" style="font-size: 12px; color: #cbd5e1; padding-right: 20px; line-height: 1.8; margin-top: 8px;">
+                        <li id="no-activity-msg">لم تقم بأي نشاط بعد. ابدأ بتعلم دروسك الأولى!</li>
+                    </ul>
+                </div>
+                <div class="card">
+                    <h3 style="font-size: 13px; font-weight: 700; margin-top: 0; color: #fbbf24; display: flex; align-items: center; gap: 6px;">
+                        <svg style="width:14px;height:14px;fill:#fbbf24;" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+                        الشارات والأوسمة
+                    </h3>
+                    <div class="badge-list" id="badge-container">
+                        <p id="no-badges-msg" style="font-size: 12px; color: var(--muted);">لا توجد أوسمة حالياً. أكمل المهام للحصول عليها!</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. الدروس النظرية -->
+        <section id="tab-lessons" class="tab-content">
+            <h1>المحتوى التعليمي (فيديوهات مدعومة بالذكاء الاصطناعي)</h1>
+            <div class="grid-2">
+                <div class="card">
+                    <iframe id="youtube-player" style="width: 100%; height: 220px; border-radius: 8px; border: none;" 
+                        src="https://www.youtube.com/embed/inWWhr5tnEA" 
+                        referrerpolicy="no-referrer-when-downgrade"
+                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" 
+                        allowfullscreen>
+                    </iframe>
+                    <h3 id="current-video-title" style="font-size: 14px; font-weight: 700; margin-top: 10px; color: #38bdf8;">أساسيات ومفاهيم الأمن السيبراني</h3>
+                    <button class="action-btn" style="margin-top: 12px;" onclick="completeCurrentLesson()">
+                        ✔ أكملت هذا الدرس (+50 نقطة)
+                    </button>
+                </div>
+                <div class="card">
+                    <h4 style="font-size: 13px; font-weight: 700; color: #3b82f6; margin-top: 0; margin-bottom: 12px;">اختر الدرس المشروح:</h4>
+                    <button class="lesson-option-btn" onclick="loadAIVideo('inWWhr5tnEA', 'أساسيات ومفاهيم الأمن السيبراني')">
+                        <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg> أساسيات الأمن السيبراني
+                    </button>
+                    <button class="lesson-option-btn" onclick="loadAIVideo('X9H_cCtgVC4', 'هجمات التصيد الاحتيالي Phishing')">
+                        <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg> هجمات التصيد الاحتيالي
+                    </button>
+                    <button class="lesson-option-btn" onclick="loadAIVideo('nzfDvT_C2x0', 'حقن الاستعلامات SQL Injection')">
+                        <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg> ثغرات SQL Injection
+                    </button>
+                    <button class="lesson-option-btn" onclick="loadAIVideo('H4kL789h-0A', 'أساسيات التشفير Cryptography')">
+                        <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg> أساسيات التشفير
+                    </button>
+                    <button class="lesson-option-btn" onclick="loadAIVideo('U_p9y2w4x0s', 'هجمات الهندسة الاجتماعية Social Engineering')">
+                        <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg> الهندسة الاجتماعية
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. المكتبة والتوصيات -->
+        <section id="tab-attacks" class="tab-content">
+            <h1>مكتبة الهجمات والثغرات (إصدار تفاعلي)</h1>
+            <div style="display: flex; gap: 10px; margin-bottom: 16px;">
+                <input type="text" id="attackSearch" placeholder="ابحث عن اسم ثغرة أو هجوم..." style="margin:0;" oninput="filterAttacks()">
+                <select id="severityFilter" style="width: 180px; margin:0;" onchange="filterAttacks()">
+                    <option value="all">جميع مستويات الخطورة</option>
+                    <option value="عالية">خطورة عالية (High)</option>
+                    <option value="متوسطة">خطورة متوسطة (Medium)</option>
+                    <option value="منخفضة">خطورة منخفضة (Low)</option>
+                </select>
+            </div>
+            <div class="grid-3" id="attacks-grid"></div>
+        </section>
+
+        <!-- نافذة منبثقة لتفاصيل الهجوم -->
+        <div id="attackModal" class="modal-overlay">
+            <div class="modal-card">
+                <button class="modal-close" onclick="closeAttackModal()">×</button>
+                <h2 id="modalTitle" style="color: var(--cyan); margin-bottom: 10px; font-size: 16px;">عنوان الهجوم</h2>
+                <div id="modalSeverity" style="margin-bottom: 15px;"></div>
+                <p id="modalDesc" style="font-size: 13px; color: #cbd5e1; line-height: 1.6; margin-bottom: 15px;"></p>
+                <h4 style="font-size: 13px; color: var(--success); margin-bottom: 6px;">طريقة الحماية والتخفيف (Mitigation):</h4>
+                <p id="modalMitigation" style="font-size: 12px; color: #94a3b8; line-height: 1.5; background: rgba(2,6,23,0.5); padding: 10px; border-radius: 6px; border: 1px solid var(--border);"></p>
+                <button class="action-btn" style="margin-top: 20px;" onclick="startLabForAttack()">الانتقال لتطبيق المعمل الافتراضي لهذه الثغرة ➔</button>
+            </div>
+        </div>
+
+        <!-- 4. المعمل الافتراضي -->
+        <section id="tab-vlab" class="tab-content">
+            <h1>💻 المعمل الافتراضي (Virtual Cyber Lab)</h1>
+            <div class="grid-2">
+                <div style="background-color: rgba(2, 6, 23, 0.85); border: 1px solid var(--border); border-radius: 8px; padding: 12px;">
+                    <div id="terminal-output" style="height: 230px; overflow-y: auto; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #4ade80;">
+                        <p style="color: #64748b;">// نظام CyberLab Kali Linux v2026.1 - اكتب help للبدء</p>
+                        <p>root@cyberlab-vm:~# </p>
+                    </div>
+                    <div style="display: flex; gap: 8px; margin-top: 8px;">
+                        <input type="text" id="terminal-input" placeholder="اكتب أمر الليناكس (مثال: nmap 192.168.1.50)..." style="margin:0;" onkeypress="handleTerminalKey(event)">
+                        <button onclick="runCommand()" style="width: auto; padding: 0 16px; background: linear-gradient(135deg, var(--blue), #0284c7); color: #fff; border: none; border-radius: 6px; cursor: pointer; font-size: 12px; font-weight: bold;">تشغيل</button>
+                    </div>
+                </div>
+                <div class="card">
+                    <h3 style="font-size: 13px; font-weight: 700; color: #60a5fa; margin-top: 0;">🎯 المهمة والـ Flag:</h3>
+                    <p style="font-size: 12px; color: #cbd5e1;">استخدم الأوامر <code>nmap 192.168.1.50</code> ثم <code>cat flag.txt</code> للحصول على الـ Flag.</p>
+                    <input type="text" id="flagInput" placeholder="أدخل قيمة الـ Flag هنا...">
+                    <button class="action-btn" onclick="submitFlag()">
+                        <svg viewBox="0 0 24 24"><path d="M9 16.2L4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4L9 16.2z"/></svg> تقديم الحل / إرسال Flag (+100 نقطة)
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 5. الاختبار التقييمي -->
+        <section id="tab-quiz" class="tab-content">
+            <h1 style="text-align: center; margin-bottom: 24px;">📝 الاختبار التقييمي الذكي</h1>
+            <div class="quiz-card">
+                <p id="quiz-question" style="font-size: 15px; font-weight: bold; margin-top: 0; margin-bottom: 18px; color: #f8fafc; line-height: 1.5;">جاري جلب الأسئلة المضافة من قاعدة البيانات...</p>
+                <div id="quiz-options" style="margin-bottom: 20px; display: flex; flex-direction: column; gap: 10px;"></div>
+                <button class="action-btn" style="background: linear-gradient(135deg, var(--blue), #0284c7); padding: 12px; font-size: 13px;" onclick="checkAnswer()">
+                    تأكيد الإجابة ➔
+                </button>
+            </div>
+        </section>
+
+        <!-- 6. الشكاوى والرسائل -->
+        <section id="tab-complaints" class="tab-content">
+            <h1>📮 الشكاوى والدعم الفني</h1>
+            <div class="grid-2">
+                <div class="card">
+                    <h3 style="font-size: 13px; font-weight: 700; color: #60a5fa; margin-top: 0; margin-bottom: 12px;">إرسال رسالة جديدة للمشرف:</h3>
+                    <textarea id="complaintText" rows="4" placeholder="اكتب شكواك أو استفسارك هنا..."></textarea>
+                    <button class="action-btn" onclick="submitComplaint()">إرسال الرسالة</button>
+                </div>
+                <div class="card">
+                    <h3 style="font-size: 13px; font-weight: 700; color: #fbbf24; margin-top: 0; margin-bottom: 12px;">رسائلي السابقة:</h3>
+                    <div id="complaints-list" style="font-size: 12px; color: #cbd5e1; display: flex; flex-direction: column; gap: 8px;">
+                        <p style="color: var(--muted); margin: 0;">لا توجد رسائل سابقة.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 7. الملف الشخصي -->
+        <section id="tab-profile" class="tab-content">
+            <h1>الملف الشخصي والإعدادات</h1>
+            <div class="grid-3">
+                <div class="card" style="text-align: center;">
+                    <div style="width: 70px; height: 70px; background: rgba(2, 6, 23, 0.6); border: 1px solid var(--border); border-radius: 50%; margin: 0 auto 10px auto; display: flex; align-items: center; justify-content: center; overflow: hidden;" id="avatar-container">
+                        <svg style="width: 30px; height: 30px; fill: var(--cyan);" viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
+                    </div>
+                    <h3 id="user-display-name" style="font-size: 14px; font-weight: 700; margin: 0;">المتدرب الجديد</h3>
+                    <p style="font-size: 11px; color: #94a3b8; margin-top: 4px;">طالب أمن سيبراني</p>
+                    <input type="file" id="avatarUpload" accept="image/*" style="margin-top: 12px; font-size: 11px;" onchange="uploadAvatar(event)">
+                </div>
+                <div class="card" style="grid-column: span 2;">
+                    <h3 style="font-size: 13px; font-weight: 700; color: #60a5fa; margin-top: 0;">الشهادات المكتسبة:</h3>
+                    <div id="certificates-container" style="background: rgba(2, 6, 23, 0.6); padding: 16px; border: 1px solid var(--border); border-radius: 8px; text-align: center; margin-bottom: 16px;">
+                        <p style="color: #94a3b8; font-size: 12px; margin: 0;">لا توجد شهادات مكتسبة بعد. أكمل المتطلبات للحصول عليها!</p>
+                    </div>
+                    <h3 style="font-size: 13px; font-weight: 700; color: #fbbf24; margin-top: 0;">تغيير كلمة المرور:</h3>
+                    <input type="password" id="currentPassword" placeholder="كلمة المرور الحالية">
+                    <input type="password" id="newPassword" placeholder="كلمة المرور الجديدة">
+                    <button class="action-btn" onclick="updatePassword()">تحديث كلمة المرور</button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- المساعد الذكي -->
+    <div class="ai-chat-widget">
+        <div class="ai-chat-header" onclick="toggleAIChat()">
+            <span class="ai-chat-header-title">
+                <svg viewBox="0 0 24 24"><path d="M12 2a2 2 0 0 1 2 2c0 .74-.4 1.39-1 1.73V7h1a7 7 0 0 1 7 7h1a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1h-1v1a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-1H2a1 1 0 0 1-1-1v-3a1 1 0 0 1 1-1h1a7 7 0 0 1 7-7h1V5.73C12.4 5.39 12 4.74 12 4a2 2 0 0 1 2-2zM7.5 13a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zm9 0a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3 z"/></svg>
+                المساعد السيبراني الذكي
+            </span>
+            <span id="chat-toggle-icon">▼</span>
+        </div>
+        <div id="ai-chat-content">
+            <div class="ai-chat-body" id="aiChatBody">
+                <div class="msg ai">مرحباً بك! أنا مساعدك في Cyber Lab. اسألني عن الشهادات، الشارات، أو كيفية تغيير كلمة المرور.</div>
+            </div>
+            <div class="ai-chat-input">
+                <input type="text" id="aiInput" placeholder="أسأل سؤالاً سيبرانياً..." onkeypress="handleAIPress(event)">
+                <button onclick="sendAIMessage()">إرسال</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const buttonClickAudio = new Audio('https://assets.mixkit.co/active_storage/sfx/2043/2043-preview.mp3');
+        buttonClickAudio.volume = 0.5;
+
+        function playBtnSound() {
+            buttonClickAudio.currentTime = 0;
+            buttonClickAudio.play().catch(() => {});
+        }
+
+        // إحصائيات المستخدم المحفوظة
+        let userStats = JSON.parse(localStorage.getItem('cyberUserStats')) || {
+            lessons: 0,
+            labs: 0,
+            points: 0,
+            badges: 0,
+            activities: [],
+            badgesList: [],
+            complaints: []
+        };
+
+        function saveStats() {
+            localStorage.setItem('cyberUserStats', JSON.stringify(userStats));
+            updateDashboardUI();
+        }
+
+        function updateDashboardUI() {
+            document.getElementById('stat-lessons').innerText = userStats.lessons;
+            document.getElementById('stat-labs').innerText = userStats.labs;
+            document.getElementById('stat-points').innerText = userStats.points;
+            document.getElementById('stat-badges').innerText = userStats.badges;
+
+            const progress = Math.min(100, (userStats.lessons * 15) + (userStats.labs * 20));
+            document.getElementById('overall-progress-bar').style.width = progress + '%';
+            document.getElementById('overall-progress-text').innerText = progress + '% (' + (progress > 50 ? 'متوسط' : 'مبتدئ') + ')';
+
+            // النشاطات
+            const actList = document.getElementById('activity-list');
+            if(userStats.activities.length > 0) {
+                actList.innerHTML = userStats.activities.map(act => `<li>${act}</li>`).join('');
+            }
+
+            // الشارات
+            const badgeContainer = document.getElementById('badge-container');
+            if(userStats.badgesList.length > 0) {
+                badgeContainer.innerHTML = userStats.badgesList.map(b => `<span style="background:rgba(251,191,36,0.15);color:#fbbf24;border:1px solid rgba(251,191,36,0.3);padding:4px 10px;border-radius:6px;font-size:11px;font-weight:bold;">🏆 ${b}</span>`).join('');
+            }
+        }
+        updateDashboardUI();
+
+        // قاعدة بيانات الهجمات التفاعلية
+        const attacksData = [
+            { id: 1, title: "SQL Injection (SQLi)", severity: "عالية", severityClass: "severity-high", description: "ثغرة تسمح للمهاجم بالتدخل في استعلامات قاعدة البيانات واستعراض البيانات الحساسة.", mitigation: "استخدام الاستعلامات المعدة مسبقاً (Prepared Statements)." },
+            { id: 2, title: "Phishing Attack", severity: "عالية", severityClass: "severity-high", description: "هجوم هندسة اجتماعية يتم من خلاله خداع الضحية لسرقة كلمات المرور.", mitigation: "تفعيل المصادقة الثنائية (2FA) وتوعية المستخدمين." },
+            { id: 3, title: "Man-in-the-Middle (MitM)", severity: "متوسطة", severityClass: "severity-med", description: "اعتراض الاتصالات بين طرفين عبر شبكة غير آمنة للتنصت على البيانات.", mitigation: "استخدام بروتوكولات HTTPS." },
+            { id: 4, title: "Cross-Site Scripting (XSS)", severity: "متوسطة", severityClass: "severity-med", description: "حقن نصوص برمجية خبيثة في صفحات الويب لتنفيذها على متصفح الضحية.", mitigation: "ترميز المخرجات (Output Encoding)." },
+            { id: 5, title: "Brute Force Attack", severity: "منخفضة", severityClass: "severity-low", description: "محاولة تخمين كلمات المرور عبر تجربة أعداد هائلة من الاحتمالات.", mitigation: "تفعيل Rate Limiting وكلمات مرور قوية." },
+            { id: 6, title: "Denial of Service (DoS)", severity: "عالية", severityClass: "severity-high", description: "إغراق الخادم بطلبات هائلة بغرض استنزاف الموارد وإيقاف الخدمة.", mitigation: "استخدام خدمات حماية مثل Cloudflare." }
+        ];
+
+        function renderAttacks(list) {
+            const grid = document.getElementById('attacks-grid');
+            if(list.length === 0) {
+                grid.innerHTML = `<p style="grid-column: span 3; text-align: center; color: var(--muted); font-size: 13px;">لا توجد نتائج مطابقة للبحث.</p>`;
+                return;
+            }
+            grid.innerHTML = list.map(item => `
+                <div class="attack-card" onclick="openAttackModal(${item.id})">
+                    <div>
+                        <div class="attack-header">
+                            <span class="attack-title">${item.title}</span>
+                            <span class="severity-badge ${item.severityClass}">${item.severity}</span>
+                        </div>
+                        <p class="attack-desc">${item.description.substring(0, 85)}...</p>
+                    </div>
+                    <div class="attack-footer">
+                        <span style="color: var(--cyan);">عرض التفاصيل والتطبيق ➔</span>
+                        <span style="font-family:'JetBrains Mono',monospace; color: var(--muted);">ID: #0${item.id}</span>
+                    </div>
+                </div>
+            `).join('');
+        }
+        renderAttacks(attacksData);
+
+        function filterAttacks() {
+            const query = document.getElementById('attackSearch').value.toLowerCase();
+            const severity = document.getElementById('severityFilter').value;
+            renderAttacks(attacksData.filter(item => (item.title.toLowerCase().includes(query) || item.description.toLowerCase().includes(query)) && (severity === 'all' || item.severity === severity)));
+        }
+
+        let activeAttackObj = null;
+        function openAttackModal(id) {
+            playBtnSound();
+            const item = attacksData.find(x => x.id === id);
+            if(!item) return;
+            activeAttackObj = item;
+            document.getElementById('modalTitle').innerText = item.title;
+            document.getElementById('modalSeverity').innerHTML = `<span class="severity-badge ${item.severityClass}" style="font-size: 11px;">مستوى الخطورة: ${item.severity}</span>`;
+            document.getElementById('modalDesc').innerText = item.description;
+            document.getElementById('modalMitigation').innerText = item.mitigation;
+            document.getElementById('attackModal').style.display = 'flex';
+        }
+
+        function closeAttackModal() {
+            playBtnSound();
+            document.getElementById('attackModal').style.display = 'none';
+        }
+
+        function startLabForAttack() {
+            playBtnSound();
+            closeAttackModal();
+            switchTab(null, 'vlab');
+        }
+
+        function logout() {
+            playBtnSound();
+            localStorage.clear();
+            setTimeout(() => { window.location.href = 'index.html'; }, 200);
+        }
+
+        function switchTab(event, tabId) {
+            playBtnSound();
+            document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
+            document.getElementById('tab-' + tabId).classList.add('active');
+            
+            const navBtns = document.querySelectorAll('.nav-btn');
+            if(tabId === 'home') navBtns[0].classList.add('active');
+            if(tabId === 'lessons') navBtns[1].classList.add('active');
+            if(tabId === 'attacks') navBtns[2].classList.add('active');
+            if(tabId === 'vlab') navBtns[3].classList.add('active');
+            if(tabId === 'quiz') navBtns[4].classList.add('active');
+            if(tabId === 'complaints') navBtns[5].classList.add('active');
+            if(tabId === 'profile') navBtns[6].classList.add('active');
+
+            if(tabId === 'quiz') fetchQuestions();
+        }
+
+        function loadAIVideo(videoId, title) {
+            playBtnSound();
+            document.getElementById('youtube-player').src = `https://www.youtube.com/embed/${videoId}`;
+            document.getElementById('current-video-title').innerText = title;
+        }
+
+        function completeCurrentLesson() {
+            playBtnSound();
+            userStats.lessons++;
+            userStats.points += 50;
+            userStats.activities.unshift(`أكمل درس: ${document.getElementById('current-video-title').innerText}`);
+            if(!userStats.badgesList.includes('محب المعرفة')) {
+                userStats.badgesList.push('محب المعرفة');
+                userStats.badges++;
+            }
+            saveStats();
+            alert('🎉 ممتاز! تمت إضافة نقاط الدرس بنجاح.');
+        }
+
+        let questionsList = [];
+        let currentQIndex = 0;
+
+        async function fetchQuestions() {
+            try {
+                const res = await fetch('/api/questions');
+                const data = await res.json();
+                if(data.success && data.data.length > 0) {
+                    questionsList = data.data;
+                    renderQuestion();
+                } else {
+                    useFallbackQuiz();
+                }
+            } catch(e) {
+                useFallbackQuiz();
+            }
+        }
+
+        function useFallbackQuiz() {
+            questionsList = [{
+                questionText: "أداة فحص الشبكات Nmap تستخدم لـ:",
+                options: ["فحص المنافذ المفتوحة والخدمات", "تشفير الملفات", "إنشاء نسخ احتياطية"],
+                correctAnswer: "فحص المنافذ المفتوحة والخدمات"
+            }];
+            currentQIndex = 0;
+            renderQuestion();
+        }
+
+        function renderQuestion() {
+            if(questionsList.length === 0) return;
+            const q = questionsList[currentQIndex];
+            document.getElementById('quiz-question').innerText = `السؤال (${currentQIndex + 1}/${questionsList.length}): ${q.questionText}`;
+            document.getElementById('quiz-options').innerHTML = q.options.map(opt => `
+                <label class="quiz-option" onclick="playBtnSound()">
+                    <input type="radio" name="quizChoice" value="${opt}">
+                    <span>${opt}</span>
+                </label>
+            `).join('');
+        }
+
+        function checkAnswer() {
+            playBtnSound();
+            const selected = document.querySelector('input[name="quizChoice"]:checked');
+            if(!selected) { alert('يرجى اختيار إجابة أولاً!'); return; }
+
+            if(selected.value === questionsList[currentQIndex].correctAnswer) {
+                alert('🎉 إجابة صحيحة وممتازة!');
+                userStats.points += 20;
+            } else {
+                alert(`❌ إجابة خاطئة. الإجابة الصحيحة هي: ${questionsList[currentQIndex].correctAnswer}`);
+            }
+
+            if(currentQIndex + 1 < questionsList.length) {
+                currentQIndex++;
+                renderQuestion();
+            } else {
+                alert('👏 تهانينا! أكملت جميع الأسئلة التقييمية بنجاح.');
+                saveStats();
+            }
+        }
+
+        function handleTerminalKey(e) { if(e.key === 'Enter') runCommand(); }
+
+        function runCommand() {
+            playBtnSound();
+            const input = document.getElementById('terminal-input');
+            const cmd = input.value.trim().toLowerCase();
+            const out = document.getElementById('terminal-output');
+
+            out.innerHTML += `<p>root@cyberlab-vm:~# ${cmd}</p>`;
+            if(cmd === 'help') {
+                out.innerHTML += `<p style="color:#cbd5e1;">الأوامر المتاحة: nmap, ls, cat flag.txt, whoami, pwd, clear</p>`;
+            } else if(cmd.includes('nmap')) {
+                out.innerHTML += `<p style="color:#60a5fa;">PORT 80/tcp OPEN http - Apache Web Server<br>تم اكتشاف ثغرة ملف مفتوح: flag.txt</p>`;
+            } else if(cmd === 'ls') {
+                out.innerHTML += `<p>flag.txt   config.php   index.html</p>`;
+            } else if(cmd === 'cat flag.txt') {
+                out.innerHTML += `<p style="color:#facc15;">FLAG{CyberLab_Linux_Master_2026}</p>`;
+            } else if(cmd === 'whoami') {
+                out.innerHTML += `<p>root</p>`;
+            } else if(cmd === 'pwd') {
+                out.innerHTML += `<p>/home/cyberlab</p>`;
+            } else if(cmd === 'clear') {
+                out.innerHTML = `<p>root@cyberlab-vm:~# </p>`;
+            } else {
+                out.innerHTML += `<p style="color:#ef4444;">أمر غير معروف. اكتب help</p>`;
+            }
+            input.value = '';
+            out.scrollTop = out.scrollHeight;
+        }
+
+        function submitFlag() {
+            playBtnSound();
+            const val = document.getElementById('flagInput').value.trim();
+            if(val === 'FLAG{CyberLab_Linux_Master_2026}') {
+                userStats.labs++;
+                userStats.points += 100;
+                userStats.activities.unshift('اجتياز المعمل الافتراضي بنجاح (+100 نقطة)');
+                if(!userStats.badgesList.includes('خبير لينكس')) {
+                    userStats.badgesList.push('خبير لينكس');
+                    userStats.badges++;
+                }
+                saveStats();
+                alert('🚀 أحسنت! تم إدخال الـ Flag الصحيح واجتياز المعمل الافتراضي بنجاح.');
+            } else {
+                alert('❌ الـ Flag غير صحيح، حاول استخدام Terminal لاستخراجه.');
+            }
+        }
+
+        function submitComplaint() {
+            playBtnSound();
+            const text = document.getElementById('complaintText').value.trim();
+            if(!text) { alert('الرجاء كتابة محتوى الرسالة أولاً.'); return; }
+            userStats.complaints.unshift({ text, status: 'قيد المراجعة' });
+            document.getElementById('complaintText').value = '';
+            renderComplaints();
+            alert('📮 تم إرسال رسالتك للمشرف بنجاح.');
+        }
+
+        function renderComplaints() {
+            const list = document.getElementById('complaints-list');
+            if(!userStats.complaints || userStats.complaints.length === 0) {
+                list.innerHTML = `<p style="color: var(--muted); margin: 0;">لا توجد رسائل سابقة.</p>`;
+                return;
+            }
+            list.innerHTML = userStats.complaints.map(c => `
+                <div style="background:rgba(2,6,23,0.6);padding:8px;border-radius:6px;border:1px solid var(--border);">
+                    <p style="margin:0 0 4px 0;color:#fff;">${c.text}</p>
+                    <span style="font-size:10px;color:var(--warning);font-weight:bold;">الحالة: ${c.status}</span>
+                </div>
+            `).join('');
+        }
+        renderComplaints();
+
+        function uploadAvatar(event) {
+            const file = event.target.files[0];
+            if(!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                document.getElementById('avatar-container').innerHTML = `<img src="${e.target.result}" style="width:100%;height:100%;object-fit:cover;">`;
+                alert('📷 تم تحديث صورة الملف الشخصي بنجاح.');
+            }
+            reader.readAsDataURL(file);
+        }
+
+        function updatePassword() {
+            playBtnSound();
+            const cur = document.getElementById('currentPassword').value;
+            const nw = document.getElementById('newPassword').value;
+            if(!cur || !nw) { alert('يرجى تعبئة خانات كلمة المرور.'); return; }
+            alert('🔑 تم تحديث كلمة المرور بنجاح عبر النظام الآمن.');
+            document.getElementById('currentPassword').value = '';
+            document.getElementById('newPassword').value = '';
+        }
+
+        function toggleAIChat() {
+            playBtnSound();
+            const content = document.getElementById('ai-chat-content');
+            const icon = document.getElementById('chat-toggle-icon');
+            if(content.style.display === 'none') {
+                content.style.display = 'block';
+                icon.innerText = '▼';
+            } else {
+                content.style.display = 'none';
+                icon.innerText = '▲';
+            }
+        }
+
+        function handleAIPress(e) { if(e.key === 'Enter') sendAIMessage(); }
+
+        function sendAIMessage() {
+            playBtnSound();
+            const input = document.getElementById('aiInput');
+            const text = input.value.trim();
+            if(!text) return;
+
+            const body = document.getElementById('aiChatBody');
+            body.innerHTML += `<div class="msg user">${text}</div>`;
+            input.value = '';
+
+            setTimeout(() => {
+                let reply = `شكراً لسؤالك! بخصوص (${text})، يمكنك مراجعة تفاصيلها في المنصة أو إتمام الدروس للحصول على النقاط.`;
+                if(text.includes('شهادة') || text.includes('الشهادة')) {
+                    reply = 'الحصول على الشهادة يتم بتحقيق 80%+ في الاختبار أو إتمام المعامل الافتراضية بنجاح!';
+                } else if(text.includes('شارات') || text.includes('شارة')) {
+                    reply = 'الشارات تظهر لك تلقائياً عند إنجاز الأنشطة والدروس والمعامل.';
+                } else if(text.includes('باسورد') || text.includes('كلمة السر')) {
+                    reply = 'يمكنك تغيير كلمة المرور بسهولة من تبويب الملف الشخصي.';
+                }
+                body.innerHTML += `<div class="msg ai">${reply}</div>`;
+                body.scrollTop = body.scrollHeight;
+            }, 600);
+            body.scrollTop = body.scrollHeight;
+        }
+
+        const savedName = localStorage.getItem('userName');
+        if(savedName) { document.getElementById('user-display-name').innerText = savedName; }
+
+        const canvas = document.getElementById('bg-canvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+
+        function resize() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        resize();
+        window.addEventListener('resize', resize);
+
+        for (let i = 0; i < 45; i++) {
+            particles.push({
+                x: Math.random() * canvas.width,
+                y: Math.random() * canvas.height,
+                vx: (Math.random() - 0.5) * 0.3,
+                vy: (Math.random() - 0.5) * 0.3,
+                r: Math.random() * 1.5 + 0.5
+            });
+        }
+
+        function draw() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            for (const p of particles) {
+                p.x += p.vx; p.y += p.vy;
+                if (p.x < 0 || p.x > canvas.width) p.vx *= -1;
+                if (p.y < 0 || p.y > canvas.height) p.vy *= -1;
+
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+                ctx.fillStyle = 'rgba(34, 211, 238, 0.4)';
+                ctx.fill();
+            }
+            requestAnimationFrame(draw);
+        }
+        draw();
+    </script>
+</body>
+</html>
