@@ -515,43 +515,49 @@
         }
 
         // إحصائيات المستخدم المحفوظة
-        let userStats = JSON.parse(localStorage.getItem('cyberUserStats')) || {
+        window.userStats = JSON.parse(localStorage.getItem('cyberUserStats')) || {
             lessons: 0,
             labs: 0,
             points: 0,
             badges: 0,
             activities: [],
             badgesList: [],
-            complaints: []
+            complaints: [],
+            completedLabIds: []
+        };
+        let userStats = window.userStats;
+
+        window.saveStats = function() {
+            const stats = window.userStats || userStats;
+            userStats = stats;
+            window.userStats = stats;
+            localStorage.setItem('cyberUserStats', JSON.stringify(stats));
+            updateDashboardUI();
         };
 
-        function saveStats() {
-            localStorage.setItem('cyberUserStats', JSON.stringify(userStats));
-            updateDashboardUI();
-        }
+        window.updateDashboardUI = function() {
+            const stats = window.userStats || userStats;
+            document.getElementById('stat-lessons').innerText = stats.lessons || 0;
+            document.getElementById('stat-labs').innerText = stats.labs || 0;
+            document.getElementById('stat-points').innerText = stats.points || 0;
+            document.getElementById('stat-badges').innerText = stats.badges || 0;
 
-        function updateDashboardUI() {
-            document.getElementById('stat-lessons').innerText = userStats.lessons;
-            document.getElementById('stat-labs').innerText = userStats.labs;
-            document.getElementById('stat-points').innerText = userStats.points;
-            document.getElementById('stat-badges').innerText = userStats.badges;
-
-            const progress = Math.min(100, (userStats.lessons * 15) + (userStats.labs * 20));
+            const progress = Math.min(100, ((stats.lessons || 0) * 15) + ((stats.labs || 0) * 20));
             document.getElementById('overall-progress-bar').style.width = progress + '%';
             document.getElementById('overall-progress-text').innerText = progress + '% (' + (progress > 50 ? 'متوسط' : 'مبتدئ') + ')';
 
             // النشاطات
             const actList = document.getElementById('activity-list');
-            if(userStats.activities.length > 0) {
-                actList.innerHTML = userStats.activities.map(act => `<li>${act}</li>`).join('');
+            if(stats.activities && stats.activities.length > 0) {
+                actList.innerHTML = stats.activities.map(act => `<li>${act}</li>`).join('');
             }
 
             // الشارات
             const badgeContainer = document.getElementById('badge-container');
-            if(userStats.badgesList.length > 0) {
-                badgeContainer.innerHTML = userStats.badgesList.map(b => `<span style="background:rgba(251,191,36,0.15);color:#fbbf24;border:1px solid rgba(251,191,36,0.3);padding:4px 10px;border-radius:6px;font-size:11px;font-weight:bold;">🏆 ${b}</span>`).join('');
+            if(stats.badgesList && stats.badgesList.length > 0) {
+                badgeContainer.innerHTML = stats.badgesList.map(b => `<span style="background:rgba(251,191,36,0.15);color:#fbbf24;border:1px solid rgba(251,191,36,0.3);padding:4px 10px;border-radius:6px;font-size:11px;font-weight:bold;">🏆 ${b}</span>`).join('');
             }
-        }
+        };
         updateDashboardUI();
 
         // قاعدة بيانات الهجمات التفاعلية
@@ -639,6 +645,7 @@
             if(tabId === 'complaints') navBtns[5].classList.add('active');
             if(tabId === 'profile') navBtns[6].classList.add('active');
 
+            if(tabId === 'home') updateDashboardUI();
             if(tabId === 'quiz') fetchQuestions();
         }
 
@@ -896,5 +903,355 @@
         }
         draw();
     </script>
+    <script id="vlab-enhancement-script">
+(function() {
+    const vlabSection = document.getElementById('tab-vlab');
+    if (!vlabSection) return;
+
+    const style = document.createElement('style');
+    style.textContent = `
+        #vlab-status-banner {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            background: rgba(2, 6, 23, 0.75);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 10px 14px;
+            margin-bottom: 14px;
+            font-size: 12px;
+            color: #cbd5e1;
+        }
+        #vlab-status-banner .vlab-pill {
+            background: rgba(34, 211, 238, 0.12);
+            color: var(--cyan);
+            border: 1px solid rgba(34, 211, 238, 0.25);
+            padding: 3px 10px;
+            border-radius: 999px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 11px;
+        }
+        #vlab-scenario-select {
+            margin: 0;
+            background: rgba(15, 23, 42, 0.95);
+            border: 1px solid rgba(56, 189, 248, 0.35);
+            color: #f8fafc;
+            font-size: 12px;
+            font-weight: 700;
+            padding: 7px 10px;
+            border-radius: 6px;
+            width: auto;
+            min-width: 240px;
+            max-width: 100%;
+        }
+        #vlab-hint-box {
+            margin-top: 10px;
+            padding: 10px;
+            border-radius: 8px;
+            background: rgba(2, 6, 23, 0.65);
+            border: 1px dashed rgba(56, 189, 248, 0.3);
+            font-size: 11px;
+            color: #94a3b8;
+            display: none;
+            line-height: 1.7;
+        }
+        .vlab-secondary-btn {
+            margin-top: 8px;
+            width: 100%;
+            background: rgba(59, 130, 246, 0.14);
+            color: #93c5fd;
+            border: 1px solid rgba(59, 130, 246, 0.35);
+            border-radius: 6px;
+            padding: 8px;
+            font-size: 11px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        #vlab-external-link {
+            display: none;
+            margin-bottom: 10px;
+            padding: 8px 10px;
+            border-radius: 6px;
+            background: rgba(34, 211, 238, 0.1);
+            border: 1px solid rgba(34, 211, 238, 0.3);
+            color: var(--cyan);
+            font-size: 11px;
+            text-decoration: none;
+            text-align: center;
+            font-weight: bold;
+        }
+        #terminal-output {
+            direction: ltr;
+            text-align: left;
+            word-break: break-word;
+        }
+    `;
+    document.head.appendChild(style);
+
+    const builtInLabs = [
+        {
+            id: 'lab-nmap',
+            title: '1. فحص الشبكات والثغرات (Nmap)',
+            taskHtml: 'استخدم الأوامر <code>nmap 192.168.1.50</code> ثم <code>ls</code> و <code>cat flag.txt</code> لفحص الخادم واستخراج الـ Flag.',
+            hintHtml: '1. اكتب <code>nmap 192.168.1.50</code> لاكتشاف المنفذ المفتوح.<br>2. اكتب <code>ls</code> ثم <code>cat flag.txt</code>.',
+            flag: 'FLAG{CyberLab_Linux_Master_2026}',
+            badge: 'خبير لينكس',
+            files: {
+                'flag.txt': 'FLAG{CyberLab_Linux_Master_2026}',
+                'config.php': '<?php $db_host = "localhost"; $db_user = "cyber_admin"; ?>',
+                'index.html': '<html><body><h1>CyberLab Target Server</h1></body></html>'
+            },
+            nmapOut: 'Starting Nmap scan on 192.168.1.50...<br>PORT 80/tcp OPEN http - Apache Web Server<br>Discovered exposed file: flag.txt',
+            sqlOut: 'SQLi module not active on this target. Try lab #2.'
+        },
+        {
+            id: 'lab-sqli',
+            title: '2. ثغرة حقن قواعد البيانات (SQL Injection)',
+            taskHtml: 'افحص ملف الاستعلام <code>ls</code> ثم <code>cat login_query.sql</code> وجرّب محاكاة الحقن بأمر <code>sqli test</code> لاستخراج الـ Flag.',
+            hintHtml: '1. اكتب <code>ls</code> لرؤية ملفات التطبيق.<br>2. اكتب <code>cat login_query.sql</code> ثم <code>sqli test</code>.',
+            flag: 'FLAG{SQLi_Bypass_Admin_2026}',
+            badge: 'صائد ثغرات SQLi',
+            files: {
+                'login_query.sql': "SELECT * FROM users WHERE user='$input' AND pass='$pass'; -- Vulnerable!",
+                'users_dump.txt': 'admin : FLAG{SQLi_Bypass_Admin_2026}'
+            },
+            nmapOut: 'PORT 3306/tcp OPEN mysql - MySQL Database Service',
+            sqlOut: "[+] Testing payload: ' OR 1=1 --<br>[+] Authentication Bypassed! Admin Record:<br>FLAG{SQLi_Bypass_Admin_2026}"
+        },
+        {
+            id: 'lab-log',
+            title: '3. تحليل السجلات وكشف القوة الغاشمة (Brute Force)',
+            taskHtml: 'استعرض الملفات عبر <code>ls</code> ثم افحص سجل الدخول <code>cat auth.log</code> لاكتشاف عنوان المهاجم والـ Flag.',
+            hintHtml: '1. اكتب <code>ls</code> لعرض السجلات.<br>2. اكتب <code>cat auth.log</code> لقراءة السجل واستخراج المفتاح.',
+            flag: 'FLAG{Log_Forensics_Defender_2026}',
+            badge: 'محلل سجلات أمنية',
+            files: {
+                'auth.log': 'Failed password for root from 10.0.0.45 (142 attempts)<br>Accepted password for root from 10.0.0.45 -> KEY: FLAG{Log_Forensics_Defender_2026}',
+                'readme.txt': 'Analyze auth.log to identify the brute-force source.'
+            },
+            nmapOut: 'PORT 22/tcp OPEN ssh - OpenSSH 8.9p1',
+            sqlOut: 'No web database running on this host.'
+        },
+        {
+            id: 'lab-phishing',
+            title: '4. فحص التصيد والهندسة الاجتماعية (Phishing)',
+            taskHtml: 'افحص البريد المشبوه عبر <code>ls</code> ثم <code>cat email_header.txt</code> لاستخراج النطاق المزيف والـ Flag.',
+            hintHtml: '1. اكتب <code>ls</code> لرؤية رسالة البريد.<br>2. اكتب <code>cat email_header.txt</code> لعرض الترويسة والمفتاح.',
+            flag: 'FLAG{Phishing_Header_Analyst_2026}',
+            badge: 'درع ضد التصيد',
+            files: {
+                'email_header.txt': 'From: support@paypa1-security.com<br>Reply-To: attacker@evil-domain.net<br>X-Lab-Flag: FLAG{Phishing_Header_Analyst_2026}',
+                'alert.txt': 'Inspect email_header.txt for spoofing indicators.'
+            },
+            nmapOut: 'PORT 25/tcp OPEN smtp - Mail Transfer Agent',
+            sqlOut: 'No SQL endpoint on mail gateway.'
+        }
+    ];
+
+    let allLabs = [...builtInLabs];
+    let currentLab = allLabs[0];
+
+    const h1 = vlabSection.querySelector('h1');
+    if (h1 && !document.getElementById('vlab-status-banner')) {
+        const banner = document.createElement('div');
+        banner.id = 'vlab-status-banner';
+        banner.innerHTML = `
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;flex:1;">
+                <span>اختر السيناريو التدريبي:</span>
+                <select id="vlab-scenario-select"></select>
+            </div>
+            <span class="vlab-pill">SANDBOX: KALI-2026</span>
+        `;
+        h1.insertAdjacentElement('afterend', banner);
+    }
+
+    const taskCard = vlabSection.querySelector('.card');
+    const taskDescEl = taskCard ? taskCard.querySelector('p') : null;
+    if (taskCard && !document.getElementById('vlab-hint-btn')) {
+        const extLink = document.createElement('a');
+        extLink.id = 'vlab-external-link';
+        extLink.target = '_blank';
+        extLink.rel = 'noopener noreferrer';
+        extLink.textContent = '🔗 فتح رابط البيئة الخارجية للمعمل';
+        if (taskDescEl) taskDescEl.insertAdjacentElement('afterend', extLink);
+
+        const hintBtn = document.createElement('button');
+        hintBtn.type = 'button';
+        hintBtn.id = 'vlab-hint-btn';
+        hintBtn.className = 'vlab-secondary-btn';
+        hintBtn.textContent = '💡 عرض تلميح الخطوات';
+
+        const hintBox = document.createElement('div');
+        hintBox.id = 'vlab-hint-box';
+
+        hintBtn.addEventListener('click', function() {
+            hintBox.style.display = hintBox.style.display === 'block' ? 'none' : 'block';
+        });
+
+        taskCard.appendChild(hintBtn);
+        taskCard.appendChild(hintBox);
+    }
+
+    function populateLabSelect() {
+        const sel = document.getElementById('vlab-scenario-select');
+        if (!sel) return;
+        sel.innerHTML = allLabs.map((l, idx) => `<option value="${idx}">${l.title}</option>`).join('');
+        sel.onchange = function() {
+            selectLab(parseInt(this.value, 10) || 0);
+        };
+    }
+
+    function selectLab(index) {
+        currentLab = allLabs[index] || allLabs[0];
+        if (taskDescEl) taskDescEl.innerHTML = currentLab.taskHtml;
+        const hintBox = document.getElementById('vlab-hint-box');
+        if (hintBox) {
+            hintBox.innerHTML = currentLab.hintHtml;
+            hintBox.style.display = 'none';
+        }
+        const extLink = document.getElementById('vlab-external-link');
+        if (extLink) {
+            if (currentLab.url && currentLab.url.startsWith('http')) {
+                extLink.href = currentLab.url;
+                extLink.style.display = 'block';
+            } else {
+                extLink.style.display = 'none';
+            }
+        }
+        const out = document.getElementById('terminal-output');
+        if (out) {
+            out.innerHTML = `<p style="color:#64748b;">// تم تحميل بيئة: ${currentLab.title} - اكتب help للبدء</p><p>root@cyberlab-vm:~# </p>`;
+        }
+    }
+
+    populateLabSelect();
+    selectLab(0);
+
+    fetch('/api/labs').then(r => r.json()).then(res => {
+        if (res && res.success && Array.isArray(res.data) && res.data.length > 0) {
+            const adminLabs = res.data.map((item, i) => ({
+                id: 'admin-lab-' + i,
+                title: `معمل المشرف: ${item.name || item.title || 'سيناريو مخصص'}`,
+                taskHtml: `نفّذ الفحص في الطرفية أو افتح رابط البيئة لاستخراج الـ Flag الخاص بسيناريو <strong>${item.name || 'المعمل'}</strong>.`,
+                hintHtml: 'استخدم <code>ls</code> ثم <code>cat flag.txt</code> أو افتح رابط البيئة المرفق.',
+                flag: (item.flag || 'FLAG{CyberLab_Linux_Master_2026}').trim(),
+                badge: 'بطل معامل CyberLab',
+                url: item.url || '',
+                files: {
+                    'flag.txt': (item.flag || 'FLAG{CyberLab_Linux_Master_2026}').trim(),
+                    'scenario_info.txt': `Scenario: ${item.name || 'Custom Lab'}`
+                },
+                nmapOut: `Starting Nmap scan...<br>PORT 80/tcp OPEN http<br>Target Scenario: ${item.name || 'Custom Lab'}<br>Discovered file: flag.txt`,
+                sqlOut: `Target Flag: ${(item.flag || 'FLAG{CyberLab_Linux_Master_2026}').trim()}`
+            }));
+            allLabs = [...builtInLabs, ...adminLabs];
+            populateLabSelect();
+        }
+    }).catch(() => {});
+
+    const origOpenAttackModal = window.openAttackModal;
+    if (typeof origOpenAttackModal === 'function') {
+        window.openAttackModal = function(id) {
+            origOpenAttackModal(id);
+            const sel = document.getElementById('vlab-scenario-select');
+            if (!sel) return;
+            let targetIdx = 0;
+            if (id === 1) targetIdx = 1;
+            else if (id === 2) targetIdx = 3;
+            else if (id === 5) targetIdx = 2;
+            sel.value = String(targetIdx);
+            selectLab(targetIdx);
+        };
+    }
+
+    window.runCommand = function() {
+        if (typeof window.playBtnSound === 'function') window.playBtnSound();
+        const input = document.getElementById('terminal-input');
+        const out = document.getElementById('terminal-output');
+        if (!input || !out) return;
+
+        const rawCmd = input.value.trim();
+        const cmd = rawCmd.toLowerCase();
+        if (!cmd) return;
+
+        out.innerHTML += `<p>root@cyberlab-vm:~# ${rawCmd}</p>`;
+
+        if (cmd === 'help') {
+            out.innerHTML += `<p style="color:#cbd5e1;">Available commands: ls, cat &lt;file&gt;, nmap 192.168.1.50, sqli test, whoami, pwd, uname -a, clear</p>`;
+        } else if (cmd.startsWith('nmap')) {
+            out.innerHTML += `<p style="color:#60a5fa;">${currentLab.nmapOut}</p>`;
+        } else if (cmd.startsWith('sqli')) {
+            out.innerHTML += `<p style="color:#facc15;">${currentLab.sqlOut}</p>`;
+        } else if (cmd === 'ls') {
+            out.innerHTML += `<p>${Object.keys(currentLab.files).join('   ')}</p>`;
+        } else if (cmd.startsWith('cat ')) {
+            const fileName = rawCmd.slice(4).trim();
+            if (currentLab.files[fileName]) {
+                out.innerHTML += `<p style="color:#facc15;">${currentLab.files[fileName]}</p>`;
+            } else {
+                out.innerHTML += `<p style="color:#ef4444;">cat: ${fileName}: No such file or directory</p>`;
+            }
+        } else if (cmd === 'whoami') {
+            out.innerHTML += `<p>root</p>`;
+        } else if (cmd === 'pwd') {
+            out.innerHTML += `<p>/home/cyberlab</p>`;
+        } else if (cmd === 'uname -a') {
+            out.innerHTML += `<p style="color:#94a3b8;">Linux cyberlab-vm 6.6.0-kali-amd64 #1 SMP PREEMPT_DYNAMIC x86_64 GNU/Linux</p>`;
+        } else if (cmd === 'clear') {
+            out.innerHTML = `<p>root@cyberlab-vm:~# </p>`;
+        } else {
+            out.innerHTML += `<p style="color:#ef4444;">Command not found: ${rawCmd}. Type 'help'.</p>`;
+        }
+
+        input.value = '';
+        out.scrollTop = out.scrollHeight;
+    };
+
+    window.submitFlag = function() {
+        if (typeof window.playBtnSound === 'function') window.playBtnSound();
+        const flagInput = document.getElementById('flagInput');
+        if (!flagInput) return;
+
+        const val = flagInput.value.trim();
+        if (val === currentLab.flag) {
+            const stats = window.userStats || userStats || {
+                lessons: 0, labs: 0, points: 0, badges: 0, activities: [], badgesList: [], complaints: [], completedLabIds: []
+            };
+            stats.completedLabIds = stats.completedLabIds || [];
+            if (stats.completedLabIds.includes(currentLab.id)) {
+                alert('✅ لقد قمت بحل هذا المعمل مسبقاً وحصلت على نقاطه! اختر سيناريو آخر من القائمة.');
+                flagInput.value = '';
+                return;
+            }
+
+            stats.completedLabIds.push(currentLab.id);
+            stats.labs = (stats.labs || 0) + 1;
+            stats.points = (stats.points || 0) + 100;
+            stats.activities = stats.activities || [];
+            stats.activities.unshift(`اجتياز (${currentLab.title}) بنجاح (+100 نقطة)`);
+            stats.badgesList = stats.badgesList || [];
+            if (!stats.badgesList.includes(currentLab.badge)) {
+                stats.badgesList.push(currentLab.badge);
+                stats.badges = (stats.badges || 0) + 1;
+            }
+            window.userStats = stats;
+            userStats = stats;
+
+            if (typeof window.saveStats === 'function') {
+                window.saveStats();
+            } else {
+                localStorage.setItem('cyberUserStats', JSON.stringify(stats));
+                if (typeof window.updateDashboardUI === 'function') window.updateDashboardUI();
+            }
+            flagInput.value = '';
+            alert(`🚀 أحسنت! تم اجتياز (${currentLab.title}) وإضافة +100 نقطة وشارة "${currentLab.badge}".`);
+        } else {
+            alert('❌ الـ Flag غير صحيح، استخدم Terminal لاستخراجه.');
+        }
+    };
+})();
+</script>
 </body>
 </html>
