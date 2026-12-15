@@ -184,6 +184,69 @@
         .msg.ai { background-color: #334155; color: #f8fafc; align-self: flex-end; }
         .badge-list { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 10px; }
     </style>
+    <style id="mobile-layout-fix">
+@media (max-width: 992px) {
+    body {
+        flex-direction: column !important;
+        overflow-y: auto !important;
+        overflow-x: hidden !important;
+        height: auto !important;
+    }
+    aside {
+        width: 100% !important;
+        height: auto !important;
+        position: relative !important;
+        border-left: none !important;
+        border-bottom: 1px solid var(--border) !important;
+        padding: 12px 14px !important;
+    }
+    aside nav {
+        display: flex !important;
+        gap: 8px !important;
+        overflow-x: auto !important;
+        padding-bottom: 6px !important;
+    }
+    .nav-btn {
+        width: auto !important;
+        white-space: nowrap !important;
+        margin-bottom: 0 !important;
+        padding: 8px 12px !important;
+        font-size: 12px !important;
+    }
+    .logout-btn {
+        margin-top: 8px !important;
+        width: auto !important;
+    }
+    main {
+        padding: 16px 12px 95px !important;
+        overflow-y: visible !important;
+        width: 100% !important;
+    }
+    .grid-4 {
+        grid-template-columns: repeat(2, 1fr) !important;
+        gap: 10px !important;
+    }
+    .grid-3, .grid-2 {
+        grid-template-columns: 1fr !important;
+        gap: 12px !important;
+    }
+    .card {
+        padding: 14px !important;
+        margin-bottom: 12px !important;
+    }
+    [style*="grid-column: span 2"] {
+        grid-column: span 1 !important;
+    }
+    [style*="width: 180px"] {
+        width: 100% !important;
+    }
+    .ai-chat-widget {
+        width: calc(100% - 24px) !important;
+        left: 12px !important;
+        bottom: 12px !important;
+    }
+}
+</style>
 </head>
 <body>
 
