@@ -28,10 +28,9 @@
             color: var(--text); 
             min-height: 100vh; 
             display: flex; 
-            overflow: hidden; 
+            overflow-x: hidden; 
         }
 
-        /* خلفيات الجزيئات والشبكة */
         #bg-canvas { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
         .grid-overlay {
             position: fixed; inset: 0; z-index: 0; pointer-events: none;
@@ -39,10 +38,9 @@
             background-size: 35px 35px;
         }
 
-        /* الشريط الجانبي */
         aside { 
             width: 260px; 
-            background: rgba(15, 23, 42, 0.85); 
+            background: rgba(15, 23, 42, 0.9); 
             backdrop-filter: blur(15px);
             border-left: 1px solid var(--border); 
             padding: 20px; 
@@ -50,30 +48,30 @@
             flex-direction: column; 
             justify-content: space-between; 
             flex-shrink: 0; 
-            z-index: 2;
-            height: 100vh;
+            z-index: 5;
+            min-height: 100vh;
+            position: sticky;
+            top: 0;
         }
-        .logo { font-size: 18px; font-weight: 800; color: var(--cyan); display: flex; align-items: center; gap: 10px; margin-bottom: 25px; font-family: 'JetBrains Mono', monospace; letter-spacing: 0.5px; }
-        .logo svg { width: 22px; height: 22px; fill: var(--cyan); }
+        .logo { font-size: 18px; font-weight: 800; color: var(--cyan); display: flex; align-items: center; gap: 10px; margin-bottom: 22px; font-family: 'JetBrains Mono', monospace; letter-spacing: 0.5px; }
+        .logo svg { width: 22px; height: 22px; fill: var(--cyan); flex-shrink: 0; }
 
-        .nav-btn { width: 100%; text-align: right; background: none; border: 1px solid transparent; color: var(--muted); padding: 11px 14px; border-radius: 8px; font-size: 13px; font-weight: 700; cursor: pointer; margin-bottom: 6px; transition: all 0.2s ease; display: flex; align-items: center; gap: 12px; }
+        .nav-btn { width: 100%; text-align: right; background: none; border: 1px solid transparent; color: var(--muted); padding: 11px 14px; border-radius: 8px; font-size: 13px; font-weight: 700; cursor: pointer; margin-bottom: 6px; transition: all 0.2s ease; display: flex; align-items: center; gap: 12px; white-space: nowrap; }
         .nav-btn svg { width: 18px; height: 18px; fill: var(--muted); transition: fill 0.2s; flex-shrink: 0; }
         .nav-btn.active { background: rgba(34, 211, 238, 0.12); color: var(--cyan); border-color: rgba(34, 211, 238, 0.25); font-weight: bold; }
         .nav-btn.active svg { fill: var(--cyan); }
         .nav-btn:hover:not(.active) { background: rgba(30, 41, 59, 0.6); color: var(--text); border-color: var(--border); }
         .nav-btn:hover:not(.active) svg { fill: var(--text); }
 
-        .logout-btn { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; background-color: rgba(239, 68, 68, 0.08); color: #ef4444; border: 1px solid rgba(239, 68, 68, 0.2); text-decoration: none; padding: 10px; border-radius: 6px; font-size: 12px; font-weight: bold; cursor: pointer; transition: background 0.2s; }
-        .logout-btn svg { width: 16px; height: 16px; fill: #ef4444; }
+        .logout-btn { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; background-color: rgba(239, 68, 68, 0.08); color: #ef4444; border: 1px solid rgba(239, 68, 68, 0.2); text-decoration: none; padding: 10px; border-radius: 6px; font-size: 12px; font-weight: bold; cursor: pointer; transition: background 0.2s; white-space: nowrap; }
+        .logout-btn svg { width: 16px; height: 16px; fill: #ef4444; flex-shrink: 0; }
         .logout-btn:hover { background-color: rgba(239, 68, 68, 0.15); }
 
-        /* المنطقة الرئيسية */
-        main { flex: 1; padding: 25px; overflow-y: auto; position: relative; z-index: 1; }
+        main { flex: 1; padding: 25px; position: relative; z-index: 1; min-width: 0; padding-bottom: 95px; }
         .tab-content { display: none; }
         .tab-content.active { display: block; }
         h1 { font-size: 20px; font-weight: 800; margin-bottom: 20px; color: var(--text); letter-spacing: -0.3px; }
 
-        /* البطاقات الشبكية */
         .card { 
             background: var(--card); 
             border: 1px solid var(--border); 
@@ -81,6 +79,7 @@
             border-radius: 12px; 
             padding: 20px; 
             margin-bottom: 20px; 
+            min-width: 0;
         }
         .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; text-align: center; }
         .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
@@ -93,13 +92,14 @@
         .progress-fill { height: 100%; background: linear-gradient(90deg, var(--blue), var(--cyan)); width: 0%; transition: width 0.4s ease; }
 
         input, select, textarea { width: 100%; background-color: rgba(2, 6, 23, 0.6); border: 1px solid var(--border); color: #fff; border-radius: 6px; padding: 10px; font-size: 12px; margin-bottom: 10px; outline: none; }
-        input:focus, textarea:focus { border-color: var(--cyan); }
+        input:focus, textarea:focus, select:focus { border-color: var(--cyan); }
         
-        .action-btn { width: 100%; background: linear-gradient(135deg, #059669, #10b981); color: #fff; border: none; font-weight: bold; border-radius: 6px; padding: 10px; font-size: 12px; cursor: pointer; transition: opacity 0.2s; display: flex; align-items: center; justify-content: center; gap: 8px; }
-        .action-btn svg { width: 14px; height: 14px; fill: #fff; }
+        .action-btn { width: 100%; background: linear-gradient(135deg, #059669, #10b981); color: #fff; border: none; font-weight: bold; border-radius: 6px; padding: 11px; font-size: 12px; cursor: pointer; transition: opacity 0.2s; display: flex; align-items: center; justify-content: center; gap: 8px; }
+        .action-btn svg { width: 14px; height: 14px; fill: #fff; flex-shrink: 0; }
         .action-btn:hover { opacity: 0.9; }
 
-        /* تفاعلات مكتبة الهجمات الجديدة */
+        .attacks-filter-bar { display: flex; gap: 10px; margin-bottom: 16px; }
+
         .attack-card {
             background: var(--card);
             border: 1px solid var(--border);
@@ -118,33 +118,31 @@
             transform: translateY(-3px);
             box-shadow: 0 10px 20px rgba(34, 211, 238, 0.1);
         }
-        .attack-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+        .attack-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 10px; }
         .attack-title { font-size: 14px; font-weight: 700; color: #f8fafc; }
-        .severity-badge { font-size: 10px; font-weight: bold; padding: 3px 8px; border-radius: 4px; font-family: 'JetBrains Mono', monospace; }
+        .severity-badge { font-size: 10px; font-weight: bold; padding: 3px 8px; border-radius: 4px; font-family: 'JetBrains Mono', monospace; flex-shrink: 0; }
         .severity-high { background: rgba(239, 68, 68, 0.15); color: var(--danger); border: 1px solid rgba(239, 68, 68, 0.3); }
         .severity-med { background: rgba(245, 158, 11, 0.15); color: var(--warning); border: 1px solid rgba(245, 158, 11, 0.3); }
         .severity-low { background: rgba(52, 211, 153, 0.15); color: var(--success); border: 1px solid rgba(52, 211, 153, 0.3); }
         
         .attack-desc { font-size: 12px; color: var(--muted); margin-bottom: 14px; line-height: 1.5; }
-        .attack-footer { display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--border); padding-top: 10px; font-size: 11px; }
+        .attack-footer { display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--border); padding-top: 10px; font-size: 11px; gap: 8px; }
 
-        /* نافذة التفاصيل المنبثقة (Modal) */
         .modal-overlay {
-            position: fixed; inset: 0; background: rgba(2, 6, 23, 0.8);
-            backdrop-filter: blur(8px); display: none; align-items: center; justify-content: center; z-index: 2000;
+            position: fixed; inset: 0; background: rgba(2, 6, 23, 0.85);
+            backdrop-filter: blur(8px); display: none; align-items: center; justify-content: center; z-index: 2000; padding: 14px;
         }
         .modal-card {
             background: #0f172a; border: 1px solid var(--cyan); border-radius: 12px;
-            width: 90%; max-width: 600px; padding: 24px; position: relative;
-            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.5);
+            width: 100%; max-width: 600px; padding: 22px; position: relative;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.5); max-height: 90vh; overflow-y: auto;
         }
         .modal-close {
-            position: absolute; top: 16px; left: 16px; background: none; border: none;
-            color: var(--muted); cursor: pointer; font-size: 18px; font-weight: bold;
+            position: absolute; top: 14px; left: 14px; background: none; border: none;
+            color: var(--muted); cursor: pointer; font-size: 20px; font-weight: bold;
         }
         .modal-close:hover { color: var(--text); }
 
-        /* أزرار الدروس */
         .lesson-option-btn {
             width: 100%; background: rgba(2, 6, 23, 0.6); border: 1px solid var(--border);
             color: var(--text); padding: 12px; border-radius: 8px; font-size: 13px;
@@ -154,17 +152,23 @@
         .lesson-option-btn svg { width: 14px; height: 14px; fill: var(--cyan); flex-shrink: 0; }
         .lesson-option-btn:hover { border-color: var(--cyan); background: rgba(30, 41, 59, 0.8); }
 
-        /* شاشة الاختبار */
-        #tab-quiz.active { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: calc(100vh - 100px); }
-        .quiz-card { background: var(--card); border: 1px solid var(--border); backdrop-filter: blur(10px); border-radius: 12px; padding: 28px; width: 100%; max-width: 540px; box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4); }
+        .terminal-box {
+            background-color: rgba(2, 6, 23, 0.85); border: 1px solid var(--border); border-radius: 8px; padding: 12px; min-width: 0;
+        }
+        .terminal-input-row { display: flex; gap: 8px; margin-top: 8px; }
+        .terminal-run-btn { width: auto; padding: 0 16px; background: linear-gradient(135deg, var(--blue), #0284c7); color: #fff; border: none; border-radius: 6px; cursor: pointer; font-size: 12px; font-weight: bold; flex-shrink: 0; }
+
+        #tab-quiz.active { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: calc(100vh - 140px); }
+        .quiz-card { background: var(--card); border: 1px solid var(--border); backdrop-filter: blur(10px); border-radius: 12px; padding: 24px; width: 100%; max-width: 540px; box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4); }
         .quiz-option { display: flex; align-items: center; gap: 12px; padding: 12px 16px; background: rgba(2, 6, 23, 0.6); border: 1px solid var(--border); border-radius: 8px; cursor: pointer; transition: all 0.2s ease; color: #cbd5e1; font-size: 13px; }
         .quiz-option:hover { border-color: var(--cyan); background-color: rgba(30, 41, 59, 0.8); color: #fff; }
-        .quiz-option input[type="radio"] { width: auto; margin: 0; cursor: pointer; }
+        .quiz-option input[type="radio"] { width: auto; margin: 0; cursor: pointer; flex-shrink: 0; }
 
-        /* المساعد الذكي */
+        .profile-main-card { grid-column: span 2; }
+
         .ai-chat-widget {
-            position: fixed; bottom: 20px; left: 20px; width: 300px;
-            background-color: rgba(15, 23, 42, 0.95); backdrop-filter: blur(10px);
+            position: fixed; bottom: 16px; left: 16px; width: 300px; max-width: calc(100vw - 32px);
+            background-color: rgba(15, 23, 42, 0.96); backdrop-filter: blur(10px);
             border: 1px solid var(--border); border-radius: 12px; box-shadow: 0 10px 25px rgba(0,0,0,0.5);
             z-index: 1000; overflow: hidden;
         }
@@ -174,15 +178,61 @@
             justify-content: space-between; align-items: center; cursor: pointer;
         }
         .ai-chat-header-title { display: flex; align-items: center; gap: 6px; }
-        .ai-chat-header-title svg { width: 14px; height: 14px; fill: #fff; }
-        .ai-chat-body { height: 200px; padding: 10px; overflow-y: auto; font-size: 12px; display: flex; flex-direction: column; gap: 8px; background-color: rgba(2, 6, 23, 0.8); }
-        .ai-chat-input { display: flex; padding: 6px; background-color: rgba(15, 23, 42, 0.9); border-top: 1px solid var(--border); }
+        .ai-chat-header-title svg { width: 14px; height: 14px; fill: #fff; flex-shrink: 0; }
+        .ai-chat-body { height: 190px; padding: 10px; overflow-y: auto; font-size: 12px; display: flex; flex-direction: column; gap: 8px; background-color: rgba(2, 6, 23, 0.85); }
+        .ai-chat-input { display: flex; padding: 6px; background-color: rgba(15, 23, 42, 0.95); border-top: 1px solid var(--border); }
         .ai-chat-input input { margin: 0; border-radius: 4px 0 0 4px; font-size: 11px; }
-        .ai-chat-input button { background: linear-gradient(135deg, var(--blue), #0284c7); color: white; border: none; padding: 0 12px; border-radius: 0 4px 4px 0; cursor: pointer; font-size: 11px; }
+        .ai-chat-input button { background: linear-gradient(135deg, var(--blue), #0284c7); color: white; border: none; padding: 0 12px; border-radius: 0 4px 4px 0; cursor: pointer; font-size: 11px; flex-shrink: 0; }
         .msg { padding: 6px 10px; border-radius: 6px; max-width: 85%; word-break: break-word; }
         .msg.user { background-color: var(--blue); color: #fff; align-self: flex-start; }
         .msg.ai { background-color: #334155; color: #f8fafc; align-self: flex-end; }
         .badge-list { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 10px; }
+
+        @media (max-width: 992px) {
+            body { flex-direction: column; }
+            aside {
+                width: 100%;
+                min-height: auto;
+                position: relative;
+                border-left: none;
+                border-bottom: 1px solid var(--border);
+                padding: 14px 16px;
+                gap: 10px;
+            }
+            .logo { margin-bottom: 10px; font-size: 16px; }
+            aside nav {
+                display: flex;
+                gap: 8px;
+                overflow-x: auto;
+                padding-bottom: 6px;
+                -webkit-overflow-scrolling: touch;
+            }
+            .nav-btn {
+                width: auto;
+                margin-bottom: 0;
+                padding: 9px 12px;
+                font-size: 12px;
+                gap: 7px;
+            }
+            .nav-btn svg { width: 16px; height: 16px; }
+            .logout-btn { width: auto; align-self: flex-end; padding: 8px 14px; }
+
+            main { padding: 18px 14px 105px; }
+            .grid-4 { grid-template-columns: repeat(2, 1fr); gap: 12px; }
+            .grid-3, .grid-2 { grid-template-columns: 1fr; gap: 14px; }
+            .profile-main-card { grid-column: span 1; }
+        }
+
+        @media (max-width: 600px) {
+            h1 { font-size: 18px; margin-bottom: 14px; }
+            .card { padding: 15px; margin-bottom: 14px; border-radius: 10px; }
+            .stat-num { font-size: 20px; }
+            .grid-4 { gap: 10px; }
+            .attacks-filter-bar { flex-direction: column; gap: 8px; }
+            .attacks-filter-bar select { width: 100% !important; }
+            .quiz-card { padding: 18px; }
+            .ai-chat-widget { width: calc(100% - 24px); bottom: 12px; left: 12px; }
+        }
     </style>
 </head>
 <body>
@@ -315,7 +365,7 @@
         <!-- 3. المكتبة والتوصيات -->
         <section id="tab-attacks" class="tab-content">
             <h1>مكتبة الهجمات والثغرات (إصدار تفاعلي)</h1>
-            <div style="display: flex; gap: 10px; margin-bottom: 16px;">
+            <div class="attacks-filter-bar">
                 <input type="text" id="attackSearch" placeholder="ابحث عن اسم ثغرة أو هجوم..." style="margin:0;" oninput="filterAttacks()">
                 <select id="severityFilter" style="width: 180px; margin:0;" onchange="filterAttacks()">
                     <option value="all">جميع مستويات الخطورة</option>
@@ -344,19 +394,19 @@
         <section id="tab-vlab" class="tab-content">
             <h1>💻 المعمل الافتراضي (Virtual Cyber Lab)</h1>
             <div class="grid-2">
-                <div style="background-color: rgba(2, 6, 23, 0.85); border: 1px solid var(--border); border-radius: 8px; padding: 12px;">
-                    <div id="terminal-output" style="height: 230px; overflow-y: auto; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #4ade80;">
+                <div class="terminal-box">
+                    <div id="terminal-output" style="height: 230px; overflow-y: auto; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #4ade80; direction: ltr; text-align: left;">
                         <p style="color: #64748b;">// نظام CyberLab Kali Linux v2026.1 - اكتب help للبدء</p>
                         <p>root@cyberlab-vm:~# </p>
                     </div>
-                    <div style="display: flex; gap: 8px; margin-top: 8px;">
+                    <div class="terminal-input-row">
                         <input type="text" id="terminal-input" placeholder="اكتب أمر الليناكس (مثال: nmap 192.168.1.50)..." style="margin:0;" onkeypress="handleTerminalKey(event)">
-                        <button onclick="runCommand()" style="width: auto; padding: 0 16px; background: linear-gradient(135deg, var(--blue), #0284c7); color: #fff; border: none; border-radius: 6px; cursor: pointer; font-size: 12px; font-weight: bold;">تشغيل</button>
+                        <button onclick="runCommand()" class="terminal-run-btn">تشغيل</button>
                     </div>
                 </div>
                 <div class="card">
                     <h3 style="font-size: 13px; font-weight: 700; color: #60a5fa; margin-top: 0;">🎯 المهمة والـ Flag:</h3>
-                    <p style="font-size: 12px; color: #cbd5e1;">استخدم الأوامر <code>nmap 192.168.1.50</code> ثم <code>cat flag.txt</code> للحصول على الـ Flag.</p>
+                    <p style="font-size: 12px; color: #cbd5e1; margin: 8px 0 12px;">استخدم الأوامر <code>nmap 192.168.1.50</code> ثم <code>cat flag.txt</code> للحصول على الـ Flag.</p>
                     <input type="text" id="flagInput" placeholder="أدخل قيمة الـ Flag هنا...">
                     <button class="action-btn" onclick="submitFlag()">
                         <svg viewBox="0 0 24 24"><path d="M9 16.2L4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4L9 16.2z"/></svg> تقديم الحل / إرسال Flag (+100 نقطة)
@@ -407,12 +457,12 @@
                     <p style="font-size: 11px; color: #94a3b8; margin-top: 4px;">طالب أمن سيبراني</p>
                     <input type="file" id="avatarUpload" accept="image/*" style="margin-top: 12px; font-size: 11px;" onchange="uploadAvatar(event)">
                 </div>
-                <div class="card" style="grid-column: span 2;">
+                <div class="card profile-main-card">
                     <h3 style="font-size: 13px; font-weight: 700; color: #60a5fa; margin-top: 0;">الشهادات المكتسبة:</h3>
-                    <div id="certificates-container" style="background: rgba(2, 6, 23, 0.6); padding: 16px; border: 1px solid var(--border); border-radius: 8px; text-align: center; margin-bottom: 16px;">
+                    <div id="certificates-container" style="background: rgba(2, 6, 23, 0.6); padding: 16px; border: 1px solid var(--border); border-radius: 8px; text-align: center; margin-bottom: 16px; margin-top: 8px;">
                         <p style="color: #94a3b8; font-size: 12px; margin: 0;">لا توجد شهادات مكتسبة بعد. أكمل المتطلبات للحصول عليها!</p>
                     </div>
-                    <h3 style="font-size: 13px; font-weight: 700; color: #fbbf24; margin-top: 0;">تغيير كلمة المرور:</h3>
+                    <h3 style="font-size: 13px; font-weight: 700; color: #fbbf24; margin-top: 0; margin-bottom: 8px;">تغيير كلمة المرور:</h3>
                     <input type="password" id="currentPassword" placeholder="كلمة المرور الحالية">
                     <input type="password" id="newPassword" placeholder="كلمة المرور الجديدة">
                     <button class="action-btn" onclick="updatePassword()">تحديث كلمة المرور</button>
@@ -451,7 +501,6 @@
             buttonClickAudio.play().catch(() => {});
         }
 
-        // إحصائيات المستخدم المحفوظة
         let userStats = JSON.parse(localStorage.getItem('cyberUserStats')) || {
             lessons: 0,
             labs: 0,
@@ -477,13 +526,11 @@
             document.getElementById('overall-progress-bar').style.width = progress + '%';
             document.getElementById('overall-progress-text').innerText = progress + '% (' + (progress > 50 ? 'متوسط' : 'مبتدئ') + ')';
 
-            // النشاطات
             const actList = document.getElementById('activity-list');
             if(userStats.activities.length > 0) {
                 actList.innerHTML = userStats.activities.map(act => `<li>${act}</li>`).join('');
             }
 
-            // الشارات
             const badgeContainer = document.getElementById('badge-container');
             if(userStats.badgesList.length > 0) {
                 badgeContainer.innerHTML = userStats.badgesList.map(b => `<span style="background:rgba(251,191,36,0.15);color:#fbbf24;border:1px solid rgba(251,191,36,0.3);padding:4px 10px;border-radius:6px;font-size:11px;font-weight:bold;">🏆 ${b}</span>`).join('');
@@ -491,7 +538,6 @@
         }
         updateDashboardUI();
 
-        // قاعدة بيانات الهجمات التفاعلية
         const attacksData = [
             { id: 1, title: "SQL Injection (SQLi)", severity: "عالية", severityClass: "severity-high", description: "ثغرة تسمح للمهاجم بالتدخل في استعلامات قاعدة البيانات واستعراض البيانات الحساسة.", mitigation: "استخدام الاستعلامات المعدة مسبقاً (Prepared Statements)." },
             { id: 2, title: "Phishing Attack", severity: "عالية", severityClass: "severity-high", description: "هجوم هندسة اجتماعية يتم من خلاله خداع الضحية لسرقة كلمات المرور.", mitigation: "تفعيل المصادقة الثنائية (2FA) وتوعية المستخدمين." },
@@ -504,7 +550,7 @@
         function renderAttacks(list) {
             const grid = document.getElementById('attacks-grid');
             if(list.length === 0) {
-                grid.innerHTML = `<p style="grid-column: span 3; text-align: center; color: var(--muted); font-size: 13px;">لا توجد نتائج مطابقة للبحث.</p>`;
+                grid.innerHTML = `<p style="grid-column: 1 / -1; text-align: center; color: var(--muted); font-size: 13px;">لا توجد نتائج مطابقة للبحث.</p>`;
                 return;
             }
             grid.innerHTML = list.map(item => `
