@@ -22,166 +22,274 @@
             --text-muted: #94a3b8;
         }
 
-        * { box-sizing: border-box; font-family: 'Cairo', sans-serif; }
-        
+        * { box-sizing: border-box; font-family: 'Cairo', sans-serif; margin: 0; padding: 0; }
+
         body {
             background-color: var(--bg-dark);
             color: var(--text-main);
-            margin: 0;
+            min-height: 100vh;
             display: flex;
-            height: 100vh;
-            overflow: hidden;
-            background-image: 
+            overflow-x: hidden;
+            background-image:
                 radial-gradient(circle at 15% 20%, rgba(6, 182, 212, 0.08) 0%, transparent 45%),
                 radial-gradient(circle at 85% 80%, rgba(59, 130, 246, 0.08) 0%, transparent 45%),
                 linear-gradient(rgba(255, 255, 255, 0.02) 1px, transparent 1px),
                 linear-gradient(90deg, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
             background-size: 100% 100%, 100% 100%, 30px 30px, 30px 30px;
         }
-        
-        aside { 
-            width: 250px; 
+
+        aside {
+            width: 250px;
             background: rgba(2, 6, 23, 0.95);
             backdrop-filter: blur(16px);
-            border-left: 1px solid var(--border-color); 
-            padding: 20px; 
-            display: flex; 
-            flex-direction: column; 
-            justify-content: space-between; 
-            flex-shrink: 0; 
+            border-left: 1px solid var(--border-color);
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            flex-shrink: 0;
+            position: sticky;
+            top: 0;
+            height: 100vh;
+            z-index: 20;
         }
 
-        .logo { 
-            font-size: 18px; 
-            font-weight: 800; 
-            color: #fff; 
-            display: flex; 
-            align-items: center; 
-            gap: 10px; 
-            margin-bottom: 25px; 
+        .logo {
+            font-size: 18px;
+            font-weight: 800;
+            color: #fff;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 20px;
         }
 
         .logo span {
             background: linear-gradient(90deg, var(--cyan), var(--blue));
-            -webkit-background-clip: text; 
+            -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
         }
 
-        .nav-btn { 
-            width: 100%; 
-            text-align: right; 
-            background: none; 
-            border: none; 
-            color: var(--text-muted); 
-            padding: 11px; 
-            border-radius: 8px; 
-            font-size: 12px; 
+        .nav-btn {
+            width: 100%;
+            text-align: right;
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            padding: 10px 12px;
+            border-radius: 8px;
+            font-size: 12px;
             font-weight: 600;
-            cursor: pointer; 
-            margin-bottom: 4px; 
+            cursor: pointer;
+            margin-bottom: 4px;
             transition: all 0.2s ease;
         }
 
-        .nav-btn.active { 
+        .nav-btn.active {
             background: linear-gradient(135deg, var(--cyan), var(--blue));
-            color: #fff; 
-            font-weight: 700; 
+            color: #fff;
+            font-weight: 700;
             box-shadow: 0 4px 15px var(--cyan-glow);
         }
 
-        .nav-btn:hover:not(.active) { 
-            background: rgba(30, 41, 59, 0.8); 
-            color: var(--text-main); 
+        .nav-btn:hover:not(.active) {
+            background: rgba(30, 41, 59, 0.8);
+            color: var(--text-main);
         }
 
-        .logout-btn { 
-            display: block; 
-            text-align: center; 
-            background-color: rgba(239, 68, 68, 0.1); 
-            color: #ef4444; 
-            text-decoration: none; 
-            padding: 10px; 
-            border-radius: 8px; 
-            font-size: 12px; 
-            font-weight: 700; 
-            cursor: pointer; 
-            border: 1px solid rgba(239, 68, 68, 0.2); 
+        .logout-btn {
+            display: block;
+            width: 100%;
+            text-align: center;
+            background-color: rgba(239, 68, 68, 0.1);
+            color: #ef4444;
+            text-decoration: none;
+            padding: 10px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            border: 1px solid rgba(239, 68, 68, 0.2);
             transition: all 0.2s ease;
         }
 
         .logout-btn:hover { background-color: rgba(239, 68, 68, 0.2); }
 
-        main { flex: 1; padding: 30px; overflow-y: auto; }
+        main { flex: 1; padding: 28px; min-width: 0; }
         .tab-content { display: none; }
         .tab-content.active { display: block; }
         h1 { font-size: 20px; font-weight: 800; margin-bottom: 20px; color: #fff; }
 
-        .card { 
-            background: var(--bg-card); 
+        .card {
+            background: var(--bg-card);
             backdrop-filter: blur(12px);
-            border: 1px solid var(--border-color); 
-            border-radius: 12px; 
-            padding: 20px; 
-            margin-bottom: 16px; 
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 16px;
             box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
         }
 
-        .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
-        
-        table { width: 100%; border-collapse: collapse; text-align: right; font-size: 12px; }
-        th { color: var(--text-muted); border-bottom: 1px solid var(--border-color); padding: 12px; font-weight: 700; }
-        td { border-bottom: 1px solid var(--border-color); padding: 12px; color: #cbd5e1; }
-        
-        .badge-active { background-color: rgba(16, 185, 129, 0.15); color: var(--emerald); padding: 4px 10px; border-radius: 6px; font-size: 11px; border: 1px solid rgba(16, 185, 129, 0.3); font-weight: 600; }
-        .badge-frozen { background-color: rgba(239, 68, 68, 0.15); color: #ef4444; padding: 4px 10px; border-radius: 6px; font-size: 11px; border: 1px solid rgba(239, 68, 68, 0.3); font-weight: 600; }
-        .badge-ai { background-color: rgba(192, 132, 252, 0.15); color: #c084fc; padding: 3px 8px; border-radius: 6px; font-size: 10px; border: 1px solid rgba(192, 132, 252, 0.3); font-weight: 600; }
+        .card-header-flex {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 15px;
+        }
 
-        .form-group { margin-bottom: 14px; max-width: 500px; }
+        .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+        .grid-quiz-top { display: grid; grid-template-columns: 2fr 1fr; gap: 12px; }
+        .grid-options { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+
+        .table-wrap {
+            width: 100%;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            border-radius: 8px;
+        }
+
+        table { width: 100%; border-collapse: collapse; text-align: right; font-size: 12px; min-width: 540px; }
+        th { color: var(--text-muted); border-bottom: 1px solid var(--border-color); padding: 12px; font-weight: 700; white-space: nowrap; }
+        td { border-bottom: 1px solid var(--border-color); padding: 12px; color: #cbd5e1; word-break: break-word; }
+
+        .badge-active { background-color: rgba(16, 185, 129, 0.15); color: var(--emerald); padding: 4px 10px; border-radius: 6px; font-size: 11px; border: 1px solid rgba(16, 185, 129, 0.3); font-weight: 600; display: inline-block; }
+        .badge-frozen { background-color: rgba(239, 68, 68, 0.15); color: #ef4444; padding: 4px 10px; border-radius: 6px; font-size: 11px; border: 1px solid rgba(239, 68, 68, 0.3); font-weight: 600; display: inline-block; }
+        .badge-ai { background-color: rgba(192, 132, 252, 0.15); color: #c084fc; padding: 3px 8px; border-radius: 6px; font-size: 10px; border: 1px solid rgba(192, 132, 252, 0.3); font-weight: 600; display: inline-block; }
+
+        .form-group { margin-bottom: 14px; max-width: 520px; }
+        .form-group.full-width { max-width: 100%; }
         label { display: block; font-size: 12px; color: var(--text-muted); margin-bottom: 6px; font-weight: 600; }
-        input, textarea, select { 
-            width: 100%; 
-            background-color: rgba(2, 6, 23, 0.6); 
-            border: 1px solid var(--border-color); 
-            color: #fff; 
-            border-radius: 8px; 
-            padding: 10px; 
-            font-size: 12px; 
-            outline: none; 
+        input, textarea, select {
+            width: 100%;
+            background-color: rgba(2, 6, 23, 0.65);
+            border: 1px solid var(--border-color);
+            color: #fff;
+            border-radius: 8px;
+            padding: 10px 12px;
+            font-size: 12px;
+            outline: none;
             transition: all 0.2s ease;
         }
         input:focus, textarea:focus, select:focus { border-color: var(--cyan); box-shadow: 0 0 10px var(--cyan-glow); }
-        textarea { height: 90px; resize: none; }
-        
-        .action-btn { 
-            background: linear-gradient(135deg, var(--cyan), var(--blue)); 
-            color: #fff; 
-            border: none; 
-            font-weight: 700; 
-            border-radius: 8px; 
-            padding: 10px 22px; 
-            font-size: 12px; 
-            cursor: pointer; 
+        textarea { min-height: 95px; resize: vertical; }
+
+        .action-btn {
+            background: linear-gradient(135deg, var(--cyan), var(--blue));
+            color: #fff;
+            border: none;
+            font-weight: 700;
+            border-radius: 8px;
+            padding: 10px 22px;
+            font-size: 12px;
+            cursor: pointer;
             box-shadow: 0 4px 15px var(--cyan-glow);
             transition: all 0.2s ease;
         }
-        .action-btn:hover { opacity: 0.9; transform: translateY(-1px); }
-        
-        .ai-btn { 
-            background: linear-gradient(135deg, #a855f7, #6366f1); 
-            color: #fff; 
-            border: none; 
-            font-weight: 700; 
-            border-radius: 8px; 
-            padding: 10px 18px; 
-            font-size: 12px; 
-            cursor: pointer; 
-            display: inline-flex; 
-            align-items: center; 
-            gap: 6px; 
+        .action-btn:hover { opacity: 0.92; transform: translateY(-1px); }
+
+        .ai-btn {
+            background: linear-gradient(135deg, #a855f7, #6366f1);
+            color: #fff;
+            border: none;
+            font-weight: 700;
+            border-radius: 8px;
+            padding: 10px 18px;
+            font-size: 12px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
             box-shadow: 0 4px 15px rgba(168, 85, 247, 0.3);
             transition: all 0.2s ease;
         }
-        .ai-btn:hover { opacity: 0.9; transform: translateY(-1px); }
+        .ai-btn:hover { opacity: 0.92; transform: translateY(-1px); }
+
+        .status-toast {
+            position: fixed;
+            bottom: 20px;
+            left: 20px;
+            background: rgba(15, 23, 42, 0.96);
+            border: 1px solid var(--cyan);
+            color: #f8fafc;
+            padding: 10px 16px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 700;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45);
+            z-index: 3000;
+            display: none;
+            max-width: calc(100vw - 40px);
+        }
+
+        @media (max-width: 992px) {
+            body {
+                flex-direction: column;
+                overflow-x: hidden;
+            }
+            aside {
+                width: 100%;
+                height: auto;
+                position: relative;
+                border-left: none;
+                border-bottom: 1px solid var(--border-color);
+                padding: 12px 14px;
+                gap: 10px;
+            }
+            .logo {
+                margin-bottom: 4px;
+                font-size: 16px;
+            }
+            aside nav {
+                display: flex;
+                gap: 8px;
+                overflow-x: auto;
+                -webkit-overflow-scrolling: touch;
+                padding-bottom: 6px;
+            }
+            .nav-btn {
+                width: auto;
+                white-space: nowrap;
+                margin-bottom: 0;
+                padding: 8px 12px;
+                font-size: 12px;
+                flex-shrink: 0;
+            }
+            .logout-btn {
+                width: 100%;
+                padding: 8px 12px;
+            }
+            main {
+                padding: 16px 12px 32px;
+                width: 100%;
+            }
+            h1 {
+                font-size: 17px;
+                margin-bottom: 14px;
+            }
+            .card {
+                padding: 14px;
+                margin-bottom: 12px;
+            }
+            .grid-3,
+            .grid-quiz-top,
+            .grid-options {
+                grid-template-columns: 1fr;
+                gap: 10px;
+            }
+            .form-group {
+                max-width: 100%;
+            }
+            .action-btn,
+            .ai-btn {
+                width: 100%;
+            }
+            table {
+                min-width: 480px;
+            }
+        }
     </style>
 
     <!-- مكتبات Firebase -->
@@ -203,6 +311,33 @@
         firebase.initializeApp(firebaseConfig);
         const auth = firebase.auth();
         const db = firebase.firestore();
+
+        function notifyAdmin(message) {
+            const toast = document.getElementById('adminStatusToast');
+            if (!toast) return;
+            toast.textContent = message;
+            toast.style.display = 'block';
+            clearTimeout(window.__toastTimer);
+            window.__toastTimer = setTimeout(() => {
+                toast.style.display = 'none';
+            }, 3200);
+        }
+
+        function escapeHtml(value) {
+            return String(value ?? '').replace(/[&<>"']/g, (ch) => ({
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                '"': '&quot;',
+                "'": '&#39;'
+            }[ch]));
+        }
+
+        function isSafeUrl(url) {
+            if (!url) return false;
+            const trimmed = String(url).trim();
+            return /^https?:\/\//i.test(trimmed) || trimmed.startsWith('/');
+        }
 
         auth.onAuthStateChanged(async (user) => {
             if (!user) {
@@ -251,14 +386,18 @@
                             scoreCount++;
                         }
 
+                        const safeName = escapeHtml(data.name || 'متدرب');
+                        const safeEmail = escapeHtml(data.email || '-');
+                        const safeStatus = escapeHtml(data.status || 'active');
+
                         const row = document.createElement('tr');
                         row.innerHTML = `
-                            <td class="user-name">${data.name || 'متدرب'}</td>
-                            <td>${data.email || '-'}</td>
+                            <td class="user-name">${safeName}</td>
+                            <td>${safeEmail}</td>
                             <td>${isFrozen ? '<span class="badge-frozen">مجمد</span>' : '<span class="badge-active">نشط</span>'}</td>
                             <td>
-                                <button onclick="editUser('${doc.id}', this)" style="color: #60a5fa; background:none; border:none; cursor:pointer; font-weight:600;">تعديل</button> | 
-                                <button onclick="toggleFreezeUser('${doc.id}', '${data.status || 'active'}', this)" style="color: #f87171; background:none; border:none; cursor:pointer; font-weight:600;">${isFrozen ? 'تنشيط' : 'تجميد'}</button>
+                                <button type="button" onclick="editUser('${doc.id}', this)" style="color: #60a5fa; background:none; border:none; cursor:pointer; font-weight:600;">تعديل</button> |
+                                <button type="button" onclick="toggleFreezeUser('${doc.id}', '${safeStatus}', this)" style="color: #f87171; background:none; border:none; cursor:pointer; font-weight:600;">${isFrozen ? 'تنشيط' : 'تجميد'}</button>
                             </td>
                         `;
                         usersTableBody.appendChild(row);
@@ -270,7 +409,7 @@
                 if (scoreCount > 0) {
                     const avg = Math.round(totalScoreSum / scoreCount);
                     document.getElementById('avgSuccessRate').innerText = avg + '%';
-                    
+
                     let ratingText = 'مقبول';
                     if (avg >= 85) ratingText = 'ممتاز';
                     else if (avg >= 70) ratingText = 'جيد جداً';
@@ -284,7 +423,7 @@
                 const questionsSnap = await db.collection('questions').get();
                 const questionsTableBody = document.getElementById('questionsTableBody');
                 questionsTableBody.innerHTML = '';
-                
+
                 if (questionsSnap.empty) {
                     questionsTableBody.innerHTML = '<tr><td colspan="6" style="text-align: center; color: var(--text-muted);">لا توجد أسئلة مضافة في البنك حالياً</td></tr>';
                 } else {
@@ -294,11 +433,11 @@
                         const row = document.createElement('tr');
                         row.innerHTML = `
                             <td>${qIdx++}</td>
-                            <td>${qData.text || '-'}</td>
-                            <td><span style="color: var(--cyan);">${qData.category || '-'}</span></td>
-                            <td style="color: var(--emerald); font-weight: bold;">${qData.correctAnswer || '-'}</td>
-                            <td><span class="badge-ai">${qData.source || 'AI Generated'}</span></td>
-                            <td><button onclick="deleteQuestion('${doc.id}', this)" style="color: #f87171; background:none; border:none; cursor:pointer; font-weight:600;">حذف</button></td>
+                            <td>${escapeHtml(qData.text || '-')}</td>
+                            <td><span style="color: var(--cyan);">${escapeHtml(qData.category || '-')}</span></td>
+                            <td style="color: var(--emerald); font-weight: bold;">${escapeHtml(qData.correctAnswer || '-')}</td>
+                            <td><span class="badge-ai">${escapeHtml(qData.source || 'AI Generated')}</span></td>
+                            <td><button type="button" onclick="deleteQuestion('${doc.id}', this)" style="color: #f87171; background:none; border:none; cursor:pointer; font-weight:600;">حذف</button></td>
                         `;
                         questionsTableBody.appendChild(row);
                     });
@@ -314,14 +453,19 @@
                     let lIdx = 1;
                     labsSnap.forEach(doc => {
                         const lData = doc.data();
+                        const safeUrl = isSafeUrl(lData.url) ? escapeHtml(lData.url.trim()) : '';
+                        const urlCell = safeUrl
+                            ? `<a href="${safeUrl}" target="_blank" rel="noopener noreferrer" style="color: var(--cyan);">${safeUrl}</a>`
+                            : '<span style="color: var(--text-muted);">بيئة داخلية / غير محدد</span>';
+
                         const row = document.createElement('tr');
                         row.innerHTML = `
                             <td>${lIdx++}</td>
-                            <td>${lData.name || '-'}</td>
-                            <td><a href="${lData.url || '#'}" target="_blank" style="color: var(--cyan);">${lData.url || '#'}</a></td>
-                            <td style="color: var(--emerald); font-family: 'JetBrains Mono', monospace;">${lData.flag || '-'}</td>
-                            <td><span class="badge-ai">AI Generated</span></td>
-                            <td><button onclick="deleteLab('${doc.id}', this)" style="color: #f87171; background:none; border:none; cursor:pointer; font-weight:600;">حذف</button></td>
+                            <td>${escapeHtml(lData.name || '-')}</td>
+                            <td>${urlCell}</td>
+                            <td style="color: var(--emerald); font-family: 'JetBrains Mono', monospace;">${escapeHtml(lData.flag || '-')}</td>
+                            <td><span class="badge-ai">${escapeHtml(lData.source || 'AI Generated')}</span></td>
+                            <td><button type="button" onclick="deleteLab('${doc.id}', this)" style="color: #f87171; background:none; border:none; cursor:pointer; font-weight:600;">حذف</button></td>
                         `;
                         labsTableBody.appendChild(row);
                     });
@@ -336,15 +480,20 @@
                 } else {
                     feedbackSnap.forEach(doc => {
                         const fb = doc.data();
+                        const sender = fb.userName || fb.name || fb.senderName || fb.email || 'متدرب';
+                        const msgType = fb.type || fb.category || 'استفسار';
+                        const msgBody = fb.message || fb.content || fb.text || fb.complaint || '-';
+                        const isResolved = fb.status === 'resolved';
+
                         const row = document.createElement('tr');
                         row.innerHTML = `
-                            <td>${fb.userName || 'متدرب'}</td>
-                            <td>${fb.type || 'استفسار'}</td>
-                            <td>${fb.message || fb.content || '-'}</td>
+                            <td>${escapeHtml(sender)}</td>
+                            <td>${escapeHtml(msgType)}</td>
+                            <td>${escapeHtml(msgBody)}</td>
                             <td>
-                                ${fb.status === 'resolved' 
-                                    ? '<span style="color:var(--emerald); font-weight:bold;">تم الرد</span>' 
-                                    : `<button onclick="replyFeedback('${doc.id}', this)" style="color: var(--emerald); background:none; border:none; cursor:pointer; font-weight:700;">إرسال رد</button>`
+                                ${isResolved
+                                    ? '<span style="color:var(--emerald); font-weight:bold;">تم الرد</span>'
+                                    : `<button type="button" onclick="replyFeedback('${doc.id}', this)" style="color: var(--emerald); background:none; border:none; cursor:pointer; font-weight:700;">إرسال رد</button>`
                                 }
                             </td>
                         `;
@@ -371,17 +520,17 @@
         <div>
             <div class="logo"><span>CyberShield AI</span></div>
             <nav>
-                <button class="nav-btn active" onclick="switchAdminTab(event, 'users')">إدارة الحسابات</button>
-                <button class="nav-btn" onclick="switchAdminTab(event, 'lessons')">تحديث الدروس (AI)</button>
-                <button class="nav-btn" onclick="switchAdminTab(event, 'quizzes')">بنك الأسئلة (AI)</button>
-                <button class="nav-btn" onclick="switchAdminTab(event, 'labs')">المعامل الافتراضية (AI)</button>
-                <button class="nav-btn" onclick="switchAdminTab(event, 'reports')">التقارير والتحليلات</button>
-                <button class="nav-btn" onclick="switchAdminTab(event, 'recommendations')">التوصيات الذكية (AI)</button>
-                <button class="nav-btn" onclick="switchAdminTab(event, 'violations')">رصد المخالفات (AI)</button>
-                <button class="nav-btn" onclick="switchAdminTab(event, 'feedback')">الشكاوى والملاحظات</button>
+                <button type="button" class="nav-btn active" onclick="switchAdminTab(event, 'users')">إدارة الحسابات</button>
+                <button type="button" class="nav-btn" onclick="switchAdminTab(event, 'lessons')">تحديث الدروس (AI)</button>
+                <button type="button" class="nav-btn" onclick="switchAdminTab(event, 'quizzes')">بنك الأسئلة (AI)</button>
+                <button type="button" class="nav-btn" onclick="switchAdminTab(event, 'labs')">المعامل الافتراضية (AI)</button>
+                <button type="button" class="nav-btn" onclick="switchAdminTab(event, 'reports')">التقارير والتحليلات</button>
+                <button type="button" class="nav-btn" onclick="switchAdminTab(event, 'recommendations')">التوصيات الذكية (AI)</button>
+                <button type="button" class="nav-btn" onclick="switchAdminTab(event, 'violations')">رصد المخالفات (AI)</button>
+                <button type="button" class="nav-btn" onclick="switchAdminTab(event, 'feedback')">الشكاوى والملاحظات</button>
             </nav>
         </div>
-        <a class="logout-btn" onclick="logout()">تسجيل الخروج</a>
+        <button type="button" class="logout-btn" onclick="logout()">تسجيل الخروج</button>
     </aside>
 
     <main>
@@ -390,19 +539,21 @@
         <section id="admin-users" class="tab-content active">
             <h1>إدارة حسابات المتدربين والطلاب</h1>
             <div class="card">
-                <table>
-                    <thead>
-                        <tr>
-                            <th>اسم المستخدم</th>
-                            <th>البريد الإلكتروني</th>
-                            <th>الحالة</th>
-                            <th>الإجراءات</th>
-                        </tr>
-                    </thead>
-                    <tbody id="usersTableBody">
-                        <!-- يتم جلب البيانات ديناميكياً من Firebase -->
-                    </tbody>
-                </table>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>اسم المستخدم</th>
+                                <th>البريد الإلكتروني</th>
+                                <th>الحالة</th>
+                                <th>الإجراءات</th>
+                            </tr>
+                        </thead>
+                        <tbody id="usersTableBody">
+                            <!-- يتم جلب البيانات ديناميكياً من Firebase -->
+                        </tbody>
+                    </table>
+                </div>
             </div>
         </section>
 
@@ -410,14 +561,14 @@
         <section id="admin-lessons" class="tab-content">
             <h1>إدارة الدروس والمحتوى التعليمي</h1>
             <div class="card">
-                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                <div class="card-header-flex">
                     <span style="font-size: 13px; color: var(--text-muted);">يمكنك توليد محتوى الدرس تلقائياً بالذكاء الاصطناعي:</span>
                     <button type="button" class="ai-btn" onclick="generateLessonAI()">توليد درس تلقائي بواسطة AI</button>
                 </div>
-                <div class="form-group"><label>عنوان الدرس:</label><input type="text" id="lessonTitle" placeholder="أدخل العنوان أو انقر على التوليد الذكي..."></div>
-                <div class="form-group"><label>الفئة / التصنيف:</label><input typ;e="text" id="lessonCategory" placeholder="مثال: أمن الشبكات..."></div>
-                <div class="form-group"><label>محتوى الدرس:</label><textarea id="lessonContent" placeholder="المحتوى سيتم توليده هنا أو يمكنك كتابته..."></textarea></div>
-                <button class="action-btn" onclick="saveLesson()">اعتماد ونشر الدرس</button>
+                <div class="form-group"><label for="lessonTitle">عنوان الدرس:</label><input type="text" id="lessonTitle" placeholder="أدخل العنوان أو انقر على التوليد الذكي..."></div>
+                <div class="form-group"><label for="lessonCategory">الفئة / التصنيف:</label><input type="text" id="lessonCategory" placeholder="مثال: أمن الشبكات..."></div>
+                <div class="form-group"><label for="lessonContent">محتوى الدرس:</label><textarea id="lessonContent" placeholder="المحتوى سيتم توليده هنا أو يمكنك كتابته..."></textarea></div>
+                <button type="button" class="action-btn" onclick="saveLesson()">اعتماد ونشر الدرس</button>
             </div>
         </section>
 
@@ -426,18 +577,18 @@
             <h1>إدارة بنك الأسئلة والتوليد الآلي</h1>
 
             <div class="card">
-                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                <div class="card-header-flex">
                     <h3 style="font-size: 13px; color: #c084fc; margin: 0;">التوليد الذكي للأسئلة</h3>
                     <button type="button" class="ai-btn" onclick="generateQuestionAI()">إنشاء سؤال تلقائي الآن بالـ AI</button>
                 </div>
-                
-                <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 12px;">
-                    <div class="form-group" style="max-width: 100%;">
-                        <label>نص السؤال السيبراني:</label>
+
+                <div class="grid-quiz-top">
+                    <div class="form-group full-width">
+                        <label for="newQuestionText">نص السؤال السيبراني:</label>
                         <input type="text" id="newQuestionText" placeholder="انقر فوق زر إنشاء سؤال تلقائي...">
                     </div>
-                    <div class="form-group" style="max-width: 100%;">
-                        <label>التصنيف / المجال:</label>
+                    <div class="form-group full-width">
+                        <label for="newQuestionCategory">التصنيف / المجال:</label>
                         <select id="newQuestionCategory">
                             <option value="أمن الشبكات">أمن الشبكات (Network Security)</option>
                             <option value="أمن التطبيقات">أمن التطبيقات (Web Security)</option>
@@ -447,10 +598,10 @@
                     </div>
                 </div>
 
-                <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px;">
-                    <div class="form-group" style="max-width: 100%;"><label>الخيار الأول:</label><input type="text" id="opt1"></div>
-                    <div class="form-group" style="max-width: 100%;"><label>الخيار الثاني (الصحيح):</label><input type="text" id="opt2" style="border-color: var(--emerald);"></div>
-                    <div class="form-group" style="max-width: 100%;"><label>الخيار الثالث:</label><input type="text" id="opt3"></div>
+                <div class="grid-options">
+                    <div class="form-group full-width"><label for="opt1">الخيار الأول:</label><input type="text" id="opt1"></div>
+                    <div class="form-group full-width"><label for="opt2">الخيار الثاني (الصحيح):</label><input type="text" id="opt2" style="border-color: var(--emerald);"></div>
+                    <div class="form-group full-width"><label for="opt3">الخيار الثالث:</label><input type="text" id="opt3"></div>
                 </div>
 
                 <button type="button" onclick="addQuestionToBank()" class="action-btn">حفظ وإضافة السؤال للبنك</button>
@@ -458,56 +609,60 @@
 
             <div class="card">
                 <h3 style="font-size: 13px; color: var(--text-muted); margin-top: 0; margin-bottom: 12px;">الأسئلة المعتمدة حالياً</h3>
-                <table>
-                    <thead>
-                        <tr>
-                            <th>#</th>
-                            <th>نص السؤال</th>
-                            <th>المجال</th>
-                            <th>الإجابة الصحيحة</th>
-                            <th>المصدر</th>
-                            <th>الإجراءات</th>
-                        </tr>
-                    </thead>
-                    <tbody id="questionsTableBody">
-                        <!-- يتم جلبها ديناميكياً من Firebase -->
-                    </tbody>
-                </table>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>نص السؤال</th>
+                                <th>المجال</th>
+                                <th>الإجابة الصحيحة</th>
+                                <th>المصدر</th>
+                                <th>الإجراءات</th>
+                            </tr>
+                        </thead>
+                        <tbody id="questionsTableBody">
+                            <!-- يتم جلبها ديناميكياً من Firebase -->
+                        </tbody>
+                    </table>
+                </div>
             </div>
         </section>
 
         <!-- 4. المعامل الافتراضية الذكية -->
         <section id="admin-labs" class="tab-content">
             <h1>إدارة المعامل الافتراضية وسيناريوهات الهجمات</h1>
-            
+
             <div class="card">
-                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                <div class="card-header-flex">
                     <h3 style="font-size: 13px; color: #c084fc; margin: 0;">توليد سيناريوهات الهجمات الذكية</h3>
                     <button type="button" class="ai-btn" onclick="generateLabAI()">توليد سيناريو معمل تلقائي بالـ AI</button>
                 </div>
-                <div class="form-group"><label>اسم سيناريو الهجوم:</label><input type="text" id="labName" placeholder="انقر على التوليد التلقائي لإنشاء معمل..."></div>
-                <div class="form-group"><label>رابط بيئة المعمل الافتراضية (Docker/VM):</label><input type="text" id="labUrl" placeholder="https://lab.cybershield.com/vms/..."></div>
-                <div class="form-group"><label>قيمة الـ Flag الصحيحة:</label><input type="text" id="labFlag" placeholder="FLAG{...}"></div>
-                <button class="action-btn" onclick="saveLab()">حفظ وتفعيل المعمل للمتدربين</button>
+                <div class="form-group"><label for="labName">اسم سيناريو الهجوم:</label><input type="text" id="labName" placeholder="انقر على التوليد التلقائي لإنشاء معمل..."></div>
+                <div class="form-group"><label for="labUrl">رابط بيئة المعمل الافتراضية (اختياري):</label><input type="text" id="labUrl" placeholder="https://lab.cybershield.com/vms/..."></div>
+                <div class="form-group"><label for="labFlag">قيمة الـ Flag الصحيحة:</label><input type="text" id="labFlag" placeholder="FLAG{...}"></div>
+                <button type="button" class="action-btn" onclick="saveLab()">حفظ وتفعيل المعمل للمتدربين</button>
             </div>
 
             <div class="card">
                 <h3 style="font-size: 13px; color: var(--text-muted); margin-top: 0; margin-bottom: 12px;">المعامل الافتراضية المعتمدة والنشطة</h3>
-                <table>
-                    <thead>
-                        <tr>
-                            <th>#</th>
-                            <th>اسم المعمل</th>
-                            <th>رابط البيئة</th>
-                            <th>الـ Flag المطلوبة</th>
-                            <th>المصدر</th>
-                            <th>الإجراءات</th>
-                        </tr>
-                    </thead>
-                    <tbody id="labsTableBody">
-                        <!-- يتم جلبها ديناميكياً من Firebase -->
-                    </tbody>
-                </table>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>اسم المعمل</th>
+                                <th>رابط البيئة</th>
+                                <th>الـ Flag المطلوبة</th>
+                                <th>المصدر</th>
+                                <th>الإجراءات</th>
+                            </tr>
+                        </thead>
+                        <tbody id="labsTableBody">
+                            <!-- يتم جلبها ديناميكياً من Firebase -->
+                        </tbody>
+                    </table>
+                </div>
             </div>
         </section>
 
@@ -525,13 +680,13 @@
         <section id="admin-recommendations" class="tab-content">
             <h1>إدارة التوصيات الذكية للمتدربين</h1>
             <div class="card">
-                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                <div class="card-header-flex">
                     <span style="font-size: 13px; color: var(--text-muted);">التحليل التلقائي لنقاط ضعف المستخدمين:</span>
                     <button type="button" class="ai-btn" onclick="generateRecommendationAI()">تحليل أداء المستخدم وتوليد توصية</button>
                 </div>
-                <div class="form-group"><label>المستهدف:</label><input type="text" id="recUser" placeholder="اسم المستخدم..."></div>
-                <div class="form-group"><label>التوصية الدراسية المخصصة من الـ AI:</label><textarea id="recText" placeholder="ستظهر هنا التوصية المولدة بناءً على النتائج..."></textarea></div>
-                <button class="action-btn" onclick="sendRecommendation()">إرسال التوصية إلى المستخدم</button>
+                <div class="form-group"><label for="recUser">المستهدف:</label><input type="text" id="recUser" placeholder="اسم المستخدم..."></div>
+                <div class="form-group"><label for="recText">التوصية الدراسية المخصصة من الـ AI:</label><textarea id="recText" placeholder="ستظهر هنا التوصية المولدة بناءً على النتائج..."></textarea></div>
+                <button type="button" class="action-btn" onclick="sendRecommendation()">إرسال التوصية إلى المستخدم</button>
             </div>
         </section>
 
@@ -539,26 +694,28 @@
         <section id="admin-violations" class="tab-content">
             <h1>رصد المخالفات والأنشطة المشبوهة بواسطة الـ AI</h1>
             <div class="card">
-                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
-                    <span style="font-size: 13px; color: var(--text-muted);">تحليل سجلات الأنشطة والبيانات الحقيقية للمتدربين لاكتشاف أي تجاوزات:</span>
+                <div class="card-header-flex">
+                    <span style="font-size: 13px; color: var(--text-muted);">تحليل سجلات الأنشطة والبيانات الحقيقية للمتدربين لاكتشاف أي تجاوزات (للمراجعة البشرية):</span>
                     <button type="button" class="ai-btn" onclick="scanViolationsAI()">فحص وتحليل السجلات الآن بالـ AI</button>
                 </div>
-                <table>
-                    <thead>
-                        <tr>
-                            <th>المتدرب</th>
-                            <th>نوع المخالفة المكتشفة</th>
-                            <th>التفاصيل والتحليل</th>
-                            <th>مستوى الخطورة</th>
-                            <th>الإجراء المقترح</th>
-                        </tr>
-                    </thead>
-                    <tbody id="violationsTableBody">
-                        <tr>
-                            <td colspan="5" style="text-align: center; color: var(--text-muted);">انقر على زر الفحص أعلاه لبدء تحليل قاعدة البيانات الحقيقية...</td>
-                        </tr>
-                    </tbody>
-                </table>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>المتدرب</th>
+                                <th>نوع المخالفة المكتشفة</th>
+                                <th>التفاصيل والتحليل</th>
+                                <th>مستوى الخطورة</th>
+                                <th>الإجراء المقترح</th>
+                            </tr>
+                        </thead>
+                        <tbody id="violationsTableBody">
+                            <tr>
+                                <td colspan="5" style="text-align: center; color: var(--text-muted);">انقر على زر الفحص أعلاه لبدء تحليل قاعدة البيانات الحقيقية...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
             </div>
         </section>
 
@@ -566,30 +723,38 @@
         <section id="admin-feedback" class="tab-content">
             <h1>إدارة ومتابعة الشكاوى والاقتراحات</h1>
             <div class="card">
-                <table>
-                    <thead>
-                        <tr>
-                            <th>المستخدم</th>
-                            <th>نوع الرسالة</th>
-                            <th>موضوع الشكوى / الاقتراح</th>
-                            <th>الإجراءات</th>
-                        </tr>
-                    </thead>
-                    <tbody id="feedbackTableBody">
-                        <!-- يتم تعبئتها ديناميكياً من قاعدة البيانات -->
-                    </tbody>
-                </table>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>المستخدم</th>
+                                <th>نوع الرسالة</th>
+                                <th>موضوع الشكوى / الاقتراح</th>
+                                <th>الإجراءات</th>
+                            </tr>
+                        </thead>
+                        <tbody id="feedbackTableBody">
+                            <!-- يتم تعبئتها ديناميكياً من قاعدة البيانات -->
+                        </tbody>
+                    </table>
+                </div>
             </div>
         </section>
 
     </main>
 
+    <div id="adminStatusToast" class="status-toast"></div>
+
     <script>
         function switchAdminTab(event, tabId) {
             document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
             document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
-            document.getElementById('admin-' + tabId).classList.add('active');
-            event.currentTarget.classList.add('active');
+            const targetSection = document.getElementById('admin-' + tabId);
+            if (targetSection) targetSection.classList.add('active');
+            if (event && event.currentTarget) event.currentTarget.classList.add('active');
+            if (tabId === 'feedback' && typeof loadAdminDashboardData === 'function') {
+                loadAdminDashboardData();
+            }
         }
 
         function generateQuestionAI() {
@@ -607,14 +772,14 @@
             document.getElementById('opt2').value = randomQ.o2;
             document.getElementById('opt3').value = randomQ.o3;
 
-            alert('قام الذكاء الاصطناعي بتوليد سؤال جديد بنجاح!');
+            notifyAdmin('تم توليد سؤال جديد بالذكاء الاصطناعي.');
         }
 
         function generateLessonAI() {
             document.getElementById('lessonTitle').value = "مقدمة في الكشف عن هجمات التصيد الاحتيالي (Phishing)";
             document.getElementById('lessonCategory').value = "الهندسة الاجتماعية";
             document.getElementById('lessonContent').value = "في هذا الدرس الصادر تلقائياً عبر AI، سنستعرض كيفية التعرف على الرسائل الإلكترونية المزيفة، وتحليل الروابط المشبوهة، والتأكد من شهادات SSL لتجنب الوقوع في فخ الهجمات.";
-            alert('تم كتابة محتوى الدرس تلقائياً بواسطة الذكاء الاصطناعي!');
+            notifyAdmin('تم توليد محتوى الدرس تلقائياً بواسطة الذكاء الاصطناعي.');
         }
 
         function generateLabAI() {
@@ -630,16 +795,15 @@
             document.getElementById('labUrl').value = randomLab.url;
             document.getElementById('labFlag').value = randomLab.flag;
 
-            alert('قام الذكاء الاصطناعي بتوليد سيناريو معمل افتراضي برابط البيئة والـ Flag المناسب!');
+            notifyAdmin('تم توليد سيناريو معمل افتراضي وقيمة Flag مناسبة.');
         }
 
         function generateRecommendationAI() {
             document.getElementById('recUser').value = "تسنيم عبد الله";
             document.getElementById('recText').value = "تحليلات AI: يتبين أن المستوى منخفض نسبياً. نوصي بضرورة مراجعة أساسيات أمن الشبكات وإعادة تطبيق المعمل الافتراضي المرتبط لرفع كفاءة الأداء.";
-            alert('تم تحليل النتائج وتوليد التوصية المناسبة بنجاح!');
+            notifyAdmin('تم تحليل النتائج وتوليد التوصية المناسبة.');
         }
 
-        // دالة الفحص الحقيقي بالذكاء الاصطناعي والمرتبطة بقاعدة بيانات Firebase
         async function scanViolationsAI() {
             const violationsBody = document.getElementById('violationsTableBody');
             violationsBody.innerHTML = `<tr><td colspan="5" style="text-align: center; color: var(--cyan);">جارٍ فحص قاعدة البيانات وتحليل سجلات المتدربين بواسطة الـ AI...</td></tr>`;
@@ -658,16 +822,16 @@
                     const score = Number(data.score || 0);
                     const status = data.status || 'active';
 
-                    // شرط الفحص والتحليل الحقيقي
                     if (score < 30 && status === 'active') {
                         foundViolations = true;
+                        const safeUser = escapeHtml(data.name || 'متدرب');
                         const row = document.createElement('tr');
                         row.innerHTML = `
-                            <td>${data.name || 'متدرب'}</td>
+                            <td>${safeUser}</td>
                             <td style="color: #f87171; font-weight: bold;">تراجع حاد في الأداء / اشتباه إهمال</td>
                             <td>رصد انخفاض كبير في معدل الدرجات (${score}%) مع عدم إكمال المعامل المطلوبة.</td>
                             <td><span class="badge-frozen">متوسط</span></td>
-                            <td><button onclick="alert('تم إرسال تنبيه للمتدرب ${data.name || ''}')" style="color: var(--cyan); background:none; border:none; cursor:pointer; font-weight:600;">تنبيه المتدرب</button></td>
+                            <td><button type="button" onclick="alert('تم إرسال تنبيه للمتدرب ${safeUser}')" style="color: var(--cyan); background:none; border:none; cursor:pointer; font-weight:600;">تنبيه المتدرب</button></td>
                         `;
                         violationsBody.appendChild(row);
                     }
@@ -676,7 +840,7 @@
                 if (!foundViolations) {
                     violationsBody.innerHTML = `<tr><td colspan="5" style="text-align: center; color: var(--emerald); font-weight: bold;">لم يتم رصد أي مخالفات أو تراجع بين المتدربين المسجلين في القاعدة حالياً.</td></tr>`;
                 } else {
-                    alert('تم الانتهاء من الفحص الفعلي لقاعدة البيانات وعرض النتائج بدقة!');
+                    notifyAdmin('تم الانتهاء من الفحص الفعلي وعرض النتائج للمراجعة.');
                 }
 
             } catch (error) {
@@ -686,9 +850,9 @@
         }
 
         async function saveLab() {
-            const name = document.getElementById('labName').value;
-            const url = document.getElementById('labUrl').value;
-            const flag = document.getElementById('labFlag').value;
+            const name = document.getElementById('labName').value.trim();
+            const url = document.getElementById('labUrl').value.trim();
+            const flag = document.getElementById('labFlag').value.trim();
 
             if (!name || !flag) {
                 alert('يرجى توليد معمل بالذكاء الاصطناعي أو كتابة البيانات قبل الحفظ!');
@@ -698,8 +862,9 @@
             try {
                 await db.collection('labs').add({
                     name: name,
-                    url: url || 'https://lab.cybershield.com',
+                    url: url || '',
                     flag: flag,
+                    source: 'AI Generated',
                     createdAt: firebase.firestore.FieldValue.serverTimestamp()
                 });
                 alert('تم اعتماد المعمل الافتراضي ونشره للمتدربين بنجاح!');
@@ -713,11 +878,11 @@
         }
 
         async function addQuestionToBank() {
-            const qText = document.getElementById('newQuestionText').value;
+            const qText = document.getElementById('newQuestionText').value.trim();
             const qCat = document.getElementById('newQuestionCategory').value;
-            const opt1 = document.getElementById('opt1').value;
-            const qAns = document.getElementById('opt2').value;
-            const opt3 = document.getElementById('opt3').value;
+            const opt1 = document.getElementById('opt1').value.trim();
+            const qAns = document.getElementById('opt2').value.trim();
+            const opt3 = document.getElementById('opt3').value.trim();
 
             if (!qText || !qAns) {
                 alert('يرجى توليد سؤال بالـ AI أو كتابته أولاً وتحديد الإجابة الصحيحة!');
@@ -728,7 +893,7 @@
                 await db.collection('questions').add({
                     text: qText,
                     category: qCat,
-                    options: [opt1, qAns, opt3],
+                    options: [opt1, qAns, opt3].filter(Boolean),
                     correctAnswer: qAns,
                     source: 'AI Generated',
                     createdAt: firebase.firestore.FieldValue.serverTimestamp()
@@ -748,7 +913,7 @@
             if (confirm('هل أنت متأكد من حذف هذا المعمل؟')) {
                 try {
                     await db.collection('labs').doc(docId).delete();
-                    btn.parentElement.parentElement.remove();
+                    btn.closest('tr').remove();
                     alert('تم حذف المعمل بنجاح.');
                 } catch (err) {
                     alert('خطأ في الحذف: ' + err.message);
@@ -760,7 +925,7 @@
             if (confirm('هل أنت متأكد من حذف هذا السؤال؟')) {
                 try {
                     await db.collection('questions').doc(docId).delete();
-                    btn.parentElement.parentElement.remove();
+                    btn.closest('tr').remove();
                     alert('تم حذف السؤال بنجاح.');
                 } catch (err) {
                     alert('خطأ في الحذف: ' + err.message);
@@ -769,12 +934,12 @@
         }
 
         async function editUser(userId, btn) {
-            const nameTd = btn.parentElement.parentElement.querySelector('.user-name');
+            const nameTd = btn.closest('tr').querySelector('.user-name');
             const newName = prompt('تعديل اسم المستخدم:', nameTd.innerText);
-            if (newName) {
+            if (newName && newName.trim()) {
                 try {
-                    await db.collection('users').doc(userId).update({ name: newName });
-                    nameTd.innerText = newName;
+                    await db.collection('users').doc(userId).update({ name: newName.trim() });
+                    nameTd.innerText = newName.trim();
                     alert('تم تحديث الاسم بنجاح.');
                 } catch (err) {
                     alert('خطأ أثناء التعديل: ' + err.message);
@@ -793,29 +958,59 @@
             }
         }
 
-        function saveLesson() {
-            const title = document.getElementById('lessonTitle').value;
-            if(!title) {
+        async function saveLesson() {
+            const title = document.getElementById('lessonTitle').value.trim();
+            const category = document.getElementById('lessonCategory').value.trim();
+            const content = document.getElementById('lessonContent').value.trim();
+
+            if (!title) {
                 alert('يرجى إدخال عنوان الدرس أو توليده بالذكاء الاصطناعي.');
                 return;
             }
-            alert('تم اعتماد الدرس ونشره بنجاح في قاعدة البيانات للمستخدمين!');
+
+            try {
+                await db.collection('lessons').add({
+                    title: title,
+                    category: category || 'عام',
+                    content: content || '',
+                    source: 'AI Generated',
+                    createdAt: firebase.firestore.FieldValue.serverTimestamp()
+                });
+                document.getElementById('lessonTitle').value = '';
+                document.getElementById('lessonCategory').value = '';
+                document.getElementById('lessonContent').value = '';
+                alert('تم اعتماد الدرس ونشره بنجاح في قاعدة البيانات للمستخدمين!');
+            } catch (error) {
+                alert('حدث خطأ أثناء حفظ الدرس: ' + error.message);
+            }
         }
 
-        function sendRecommendation() {
-            const user = document.getElementById('recUser').value;
-            const text = document.getElementById('recText').value;
-            if(!user || !text) {
+        async function sendRecommendation() {
+            const user = document.getElementById('recUser').value.trim();
+            const text = document.getElementById('recText').value.trim();
+            if (!user || !text) {
                 alert('يرجى ملء حقول التوصية أولاً.');
                 return;
             }
-            alert('تم إرسال التوصية الذكية بنجاح!');
+
+            try {
+                await db.collection('recommendations').add({
+                    targetUser: user,
+                    recommendation: text,
+                    createdAt: firebase.firestore.FieldValue.serverTimestamp()
+                });
+                document.getElementById('recUser').value = '';
+                document.getElementById('recText').value = '';
+                alert('تم إرسال التوصية الذكية وحفظها بنجاح!');
+            } catch (error) {
+                alert('حدث خطأ أثناء حفظ التوصية: ' + error.message);
+            }
         }
 
         function replyFeedback(docId, btn) {
             const reply = prompt('كتابة الرد على الشكوى أو الملاحظة:');
-            if (reply) {
-                db.collection('feedback').doc(docId).update({ reply: reply, status: 'resolved' })
+            if (reply && reply.trim()) {
+                db.collection('feedback').doc(docId).update({ reply: reply.trim(), status: 'resolved' })
                     .then(() => {
                         btn.parentElement.innerHTML = '<span style="color:var(--emerald); font-weight:bold;">تم الرد</span>';
                         alert('تم إرسال الرد بنجاح وحفظه في القاعدة!');
